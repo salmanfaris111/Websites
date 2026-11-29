@@ -700,7 +700,6 @@
             <button class="menu-item" id="new-counter-menu"><span>New Counter</span></button>
             <button class="menu-item" id="rename-counter-menu" style="display:none;"><span>Rename Counter</span></button>
             <button class="menu-item danger" id="delete-counter-menu" style="display:none;"><span>Delete Counter</span></button>
-            <button class="menu-item" id="fs-btn-menu"><span>Fullscreen</span></button>
             <button class="menu-item" id="goal-btn-menu"><span>Set Goal</span></button>
             <button class="menu-item" id="hint-btn-menu"><span>Hide Bottom Hint</span></button>
             <button class="menu-item" id="lock-btn-menu"><span>Lock Screen</span></button>
@@ -770,7 +769,7 @@
                 switcher = d.getElementById('counter-switcher'), newCounterMenu = d.getElementById('new-counter-menu'),
                 renameCounterMenu = d.getElementById('rename-counter-menu'), deleteCounterMenu = d.getElementById('delete-counter-menu'),
                 mb = d.getElementById('menu-btn'), md = d.getElementById('menu-dropdown'),
-                lbMenu = d.getElementById('lock-btn-menu'), fsMenu = d.getElementById('fs-btn-menu'),
+                lbMenu = d.getElementById('lock-btn-menu'),
                 goalMenu = d.getElementById('goal-btn-menu'), hintMenu = d.getElementById('hint-btn-menu'),
                 installMenu = d.getElementById('install-btn-menu'),
                 lo = d.getElementById('lock-overlay'), sh = d.getElementById('slider-handle'),
@@ -1752,14 +1751,6 @@
                 if (navigator.vibrate) navigator.vibrate(50)
             };
 
-            fsMenu.onclick = e => {
-                e.stopPropagation();
-                suppressBodyTapUntil = Date.now() + 300;
-                md.classList.remove('active');
-                if (!d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => { });
-                else d.exitFullscreen().catch(() => { })
-            };
-
             function triggerSetGoal() {
                 if (d.activeElement && typeof d.activeElement.blur === 'function') {
                     d.activeElement.blur();
@@ -2001,10 +1992,6 @@
                         }
                     }
                 }
-            });
-
-            d.addEventListener('fullscreenchange', () => {
-                d.body.classList.toggle('f', !!d.fullscreenElement)
             });
 
             f.onblur = () => {
