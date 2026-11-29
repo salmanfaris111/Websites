@@ -530,6 +530,7 @@
         let _longPressTimer = null;
         let _statusTimer = null;
         let _isLongPress = false;
+        let _suppressNextClick = false;
         let _isSwipe = false;
         let _isCaseAnimating = false;
         let _startX = 0;
@@ -592,11 +593,14 @@
                 _apStatus.classList.remove('interactive');
             }
 
-            // Reset visible state first so "Autoplay Off" replays the exact same slide/fade entrance
+            // Temporarily disable transition so the pill snaps back to its start position
+            // before re-enabling the transition to animate in identically every time.
+            _apStatus.style.transition = 'none';
             _apStatus.classList.remove('visible');
             void _apStatus.offsetWidth;
 
             requestAnimationFrame(() => {
+                _apStatus.style.transition = '';
                 _apStatus.classList.add('visible');
             });
 
@@ -903,7 +907,7 @@
                 _isAutoplayActive = false;
                 _stopAutoplay();
                 _syncTopCenterTrigger();
-                _showStatus("Autoplay Off");
+                _showStatus("Autoplay Off", false);
             } else {
                 if (_autoplayOptions[_currentDurationIndex].ms <= 0) {
                     _currentDurationIndex = 2; // Fallback to 15 seconds
@@ -979,9 +983,7 @@
 
             _longPressTimer = setTimeout(() => {
                 _isLongPress = true;
-                if (navigator.vibrate) {
-                    try { navigator.vibrate(50); } catch (e) {}
-                }
+                _suppressNextClick = true;
                 _toggleAutoplay();
             }, 550);
         }
@@ -1072,7 +1074,8 @@
                 _isSwipe = false;
                 return;
             }
-            if (_isLongPress) {
+            if (_suppressNextClick || _isLongPress) {
+                _suppressNextClick = false;
                 _isLongPress = false;
                 return;
             }
