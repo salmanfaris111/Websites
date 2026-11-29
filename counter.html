@@ -803,6 +803,10 @@
             let keyboardDismissDebounce = null;
             let programFocusGuardUntil = 0;
 
+            // Speech generation token and watchdog timer to prevent long/trillion+ utterances from lingering
+            let speechGeneration = 0;
+            let speechWatchdogTimer = null;
+
             // Safely parses non-negative integers (including trillions+ / big numbers)
             function _parseBigCount(raw, fallback = 0n) {
                 if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
@@ -907,6 +911,28 @@
 
             rg.style.strokeDasharray = `${cr} ${cr}`;
 
+            // Immediately stops any ongoing or queued speech synthesis and invalidates prior utterances
+            function _stopSpeech() {
+                speechGeneration++;
+                if (speechWatchdogTimer) {
+                    clearTimeout(speechWatchdogTimer);
+                    speechWatchdogTimer = null;
+                }
+                if ('speechSynthesis' in w) {
+                    try {
+                        w.speechSynthesis.cancel();
+                        // Call cancel once more on next tick to catch engines that queue utterances asynchronously
+                        setTimeout(() => {
+                            try {
+                                if (sn || speechGeneration > 0) {
+                                    w.speechSynthesis.cancel();
+                                }
+                            } catch (err) {}
+                        }, 0);
+                    } catch (err) {}
+                }
+            }
+
             // Counts how many characters exist before a given DOM node/offset inside `f`
             function _getCaretCharIndex(container, targetNode, targetOffset) {
                 let count = 0;
@@ -969,7 +995,6 @@
                 }
 
                 const rawDigits = (f.textContent || '').replace(/[^\d]/g, '');
-                // Strip leading zeros only if there are extra digits after them; keep at least "0" or empty while typing
                 let normalizedDigits = rawDigits;
                 if (rawDigits.length > 1) {
                     normalizedDigits = rawDigits.replace(/^0+/, '');
@@ -987,7 +1012,6 @@
                 }
 
                 if (keepCaret && caretDigitPos !== null) {
-                    // Map digit count back to index in comma-formatted string
                     let digitsSeen = 0;
                     let targetFormattedIndex = formatted.length;
                     for (let idx = 0; idx < formatted.length; idx++) {
@@ -1006,6 +1030,7 @@
             // Enters edit mode on swipe up and opens the virtual keyboard
             function _enterEditMode() {
                 if (isEditingNumber) return;
+                _stopSpeech();
                 isEditingNumber = true;
                 keyboardWasOpenDuringEdit = false;
                 editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
@@ -1062,8 +1087,6 @@
                 }
             }
 
-            // Keeps focus on `f` when the user taps on the screen or tries to blur away while editing,
-            // so only keyboard actions (Enter/Done or hiding the keyboard) close edit mode.
             function _reassertEditFocus() {
                 if (!isEditingNumber) return;
                 programFocusGuardUntil = Date.now() + 250;
@@ -1078,7 +1101,6 @@
                 }
             }
 
-            // Monitors visualViewport height changes to detect when the on-screen keyboard opens and then closes
             function _handleViewportResizeForEdit() {
                 if (!isEditingNumber) {
                     editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
@@ -1088,7 +1110,6 @@
                 const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
                 const heightDrop = editBaselineHeight - currentHeight;
 
-                // Keyboard opened (viewport shrank noticeably)
                 if (heightDrop > 110) {
                     keyboardWasOpenDuringEdit = true;
                     if (keyboardDismissDebounce) {
@@ -1098,7 +1119,6 @@
                     return;
                 }
 
-                // Keyboard closed after having been opened
                 if (keyboardWasOpenDuringEdit && heightDrop <= 60) {
                     if (keyboardDismissDebounce) clearTimeout(keyboardDismissDebounce);
                     keyboardDismissDebounce = setTimeout(() => {
@@ -1149,8 +1169,12 @@
             d.addEventListener('visibilitychange', () => {
                 if (d.visibilityState === 'visible') {
                     _requestWakeLock();
+                } else {
+                    _stopSpeech();
                 }
             });
+
+            w.addEventListener('pagehide', _stopSpeech);
 
             _requestWakeLock();
 
@@ -1215,18 +1239,46 @@
                 stt = setTimeout(() => { if(!isLockout && !isEditingNumber) i.classList.add('v') }, 5e3)
             }
 
+            // Speaks text only when sound is enabled, cancelling any in-flight speech first.
+            // Trillion+ numbers can produce very long speech synthesizer strings, so we bound
+            // speech duration with a watchdog to keep audio responsive and stoppable.
             function _p(textToSpeak) {
+                _stopSpeech();
                 if (sn) return;
-                if ('speechSynthesis' in w) {
-                    w.speechSynthesis.cancel();
+                if (!('speechSynthesis' in w)) return;
 
-                    const utterance = new SpeechSynthesisUtterance(textToSpeak.toString());
-                    utterance.rate = 1.15;
+                const currentGen = ++speechGeneration;
+                const rawStr = String(textToSpeak ?? '');
+                // Avoid passing excessively huge digit strings that stall speech engines
+                const safeText = rawStr.length > 60 ? rawStr.slice(0, 60) : rawStr;
+
+                try {
+                    const utterance = new SpeechSynthesisUtterance(safeText);
+                    utterance.rate = 1.25;
                     utterance.pitch = 1.0;
                     utterance.volume = 1.0;
 
+                    const cleanup = () => {
+                        if (speechWatchdogTimer) {
+                            clearTimeout(speechWatchdogTimer);
+                            speechWatchdogTimer = null;
+                        }
+                    };
+
+                    utterance.onend = cleanup;
+                    utterance.onerror = cleanup;
+
                     w.speechSynthesis.speak(utterance);
-                }
+
+                    // Watchdog stops overly long speech synthesis on huge numbers after 2.5s
+                    speechWatchdogTimer = setTimeout(() => {
+                        if (speechGeneration === currentGen && !sn) {
+                            try {
+                                w.speechSynthesis.cancel();
+                            } catch (err) {}
+                        }
+                    }, 2500);
+                } catch (err) {}
             }
 
             // Computes a smooth progress ratio for progress ring even when numbers exceed Number.MAX_SAFE_INTEGER
@@ -1469,6 +1521,7 @@
             function _switchToCounter(id) {
                 const found = counters.find(c => c.id === id);
                 if (!found) return;
+                _stopSpeech();
                 activeId = found.id;
                 currentCounter = found;
                 v = _parseBigCount(found.v, 0n);
@@ -1859,7 +1912,6 @@
                     _syncSwitcherOpenState();
                 }
 
-                // While editing, clicking/tapping anywhere else on screen does NOT exit edit mode
                 if (isEditingNumber) {
                     if (!e.target.closest('#x9')) {
                         _reassertEditFocus();
@@ -1899,6 +1951,7 @@
             lbMenu.onclick = e => {
                 e.stopPropagation();
                 suppressBodyTapUntil = Date.now() + 300;
+                _stopSpeech();
                 md.classList.remove('active');
                 switcher.classList.remove('active');
                 _syncSwitcherOpenState();
@@ -1924,6 +1977,7 @@
                             const n = _parseBigCount(cleaned, 0n);
                             gl = n;
                             if (gl > 0n) {
+                                _stopSpeech();
                                 v = 0n;
                                 _z(`goal set to ${_formatBigCount(gl)}`, 2000);
                             } else {
@@ -2040,7 +2094,6 @@
                 if (gDragging) _onGoalSlideEnd();
             });
 
-            // Pressing Enter / Done on keyboard commits and closes edit mode
             f.addEventListener('keydown', e => {
                 if (!isEditingNumber) return;
                 if (e.key === 'Enter' || e.keyCode === 13) {
@@ -2050,13 +2103,11 @@
                 }
             });
 
-            // Live digit input handling: allows inserting/removing digits at any cursor position
             f.addEventListener('input', () => {
                 if (!isEditingNumber) return;
                 _formatEditableDigitsInPlace(true);
             });
 
-            // Prevent unintended blur when tapping outside `f` on screen
             f.addEventListener('blur', () => {
                 if (!isEditingNumber) return;
                 if (Date.now() < programFocusGuardUntil) {
@@ -2067,7 +2118,6 @@
                     }, 10);
                     return;
                 }
-                // If user tapped outside `f` while keyboard is still open, keep editing open
                 const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
                 const keyboardStillOpen = (editBaselineHeight - currentHeight) > 110;
                 if (keyboardStillOpen) {
@@ -2081,7 +2131,6 @@
                 if (lk || isLockout) return;
                 if (!wakeLock) _requestWakeLock();
 
-                // While editing, let touches on `f` place the cursor naturally, and block screen-tap gestures outside `f`
                 if (isEditingNumber) {
                     e.stopPropagation();
                     if (!e.target.closest('#x9')) {
@@ -2097,6 +2146,8 @@
                 pt = setTimeout(() => {
                     sn = !sn;
                     qf = 1;
+                    // Immediately stop any active speech when turning sound off (or toggling sound mode)
+                    _stopSpeech();
                     _x();
                     if (navigator.vibrate) navigator.vibrate(50);
                     _z(sn ? 'Sound off' : 'Sound on', 2000)
@@ -2106,7 +2157,6 @@
             d.body.addEventListener('touchend', e => {
                 if (lk || isLockout) return;
 
-                // While editing, do not trigger swipe gestures or close edit mode on screen tap
                 if (isEditingNumber) {
                     e.stopPropagation();
                     suppressBodyTapUntil = Date.now() + 350;
@@ -2130,6 +2180,7 @@
                     suppressBodyTapUntil = Date.now() + 350;
                     if (dx > 50) {
                         if (v === 0n) {
+                            _stopSpeech();
                             _z('counter already 0', 1800);
                             return;
                         }
@@ -2139,6 +2190,8 @@
                         setTimeout(() => {
                             const confirmed = w.confirm(`Reset "${targetCounterName}" (${_formatBigCount(prevValue)}) to 0?`);
                             if (!confirmed) return;
+                            // Cancel ongoing speech immediately upon confirming reset to 0
+                            _stopSpeech();
                             if (navigator.vibrate) navigator.vibrate(40);
                             const targetObj = counters.find(c => c.id === targetCounterId);
                             if (targetObj) targetObj.v = '0';
@@ -2183,6 +2236,7 @@
                             setTimeout(() => {
                                 const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${_formatBigCount(currentVal)} → ${_formatBigCount(currentVal - 1n)})?`);
                                 if (!confirmed) return;
+                                _stopSpeech();
                                 if (navigator.vibrate) navigator.vibrate(40);
                                 const targetObj = counters.find(c => c.id === targetCounterId);
                                 if (targetObj && _parseBigCount(targetObj.v, 0n) > 0n) {
