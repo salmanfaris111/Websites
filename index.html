@@ -70,17 +70,6 @@
             gap: 6px;
         }
 
-        #_ap_status_.interactive {
-            pointer-events: auto;
-            cursor: pointer;
-        }
-
-        #_ap_status_.interactive:active {
-            transform: translate(-50%, 0) scale(0.92) !important;
-            opacity: 0.8;
-            transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), opacity 0.1s ease;
-        }
-
         #_ap_status_.visible {
             opacity: 1;
             transform: translate(-50%, 0);
@@ -253,6 +242,8 @@
             { t: "Pressure reveals the man within."}
         ];
 
+        const _AUTOPLAY_MS = 20000;
+
         let _wakeLock = null;
         let _l_i = null;
         let _currentPool = [];
@@ -270,19 +261,6 @@
         let _startY = 0;
         let _lastX = 0;
         let _lastY = 0;
-
-        const _autoplayOptions = [
-            { label: "5 seconds", ms: 5000 },
-            { label: "10 seconds", ms: 10000 },
-            { label: "15 seconds", ms: 15000 },
-            { label: "30 seconds", ms: 30000 },
-            { label: "1 minute", ms: 60000 },
-            { label: "1 hour", ms: 3600000 },
-            { label: "8 hours", ms: 28800000 },
-            { label: "12 hours", ms: 43200000 },
-            { label: "24 hours", ms: 86400000 }
-        ];
-        let _currentDurationIndex = 2;
 
         const _qx = document.getElementById('_q_');
         const _st = document.getElementById('_st_');
@@ -305,16 +283,11 @@
         });
 
         // Display transient feedback toast (always replays pop-up animation)
-        function _showStatus(msg, isInteractive = false) {
+        function _showStatus(msg) {
             if (!_apStatus) return;
             if (_statusTimer) clearTimeout(_statusTimer);
 
             _apStatus.innerText = msg;
-            if (isInteractive) {
-                _apStatus.classList.add('interactive');
-            } else {
-                _apStatus.classList.remove('interactive');
-            }
 
             // Reset transition/state so rapid triggers always animate in cleanly
             _apStatus.style.transition = 'none';
@@ -326,27 +299,9 @@
                 _apStatus.classList.add('visible');
             });
 
-            const displayTime = isInteractive ? 3500 : 2200;
-
             _statusTimer = setTimeout(() => {
                 _apStatus.classList.remove('visible');
-            }, displayTime);
-        }
-
-        if (_apStatus) {
-            _apStatus.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (_autoplayTimer) {
-                    _currentDurationIndex = (_currentDurationIndex + 1) % _autoplayOptions.length;
-                    _startAutoplay();
-                    const opt = _autoplayOptions[_currentDurationIndex];
-                    _showStatus(`Autoplay On (${opt.label})`, true);
-                }
-            });
-
-            _apStatus.addEventListener('touchstart', (e) => {
-                e.stopPropagation();
-            }, { passive: true });
+            }, 2200);
         }
 
         // Fisher-Yates shuffle
@@ -471,10 +426,9 @@
 
         function _startAutoplay() {
             if (_autoplayTimer) clearInterval(_autoplayTimer);
-            const intervalMs = _autoplayOptions[_currentDurationIndex].ms;
             _autoplayTimer = setInterval(() => {
                 _next();
-            }, intervalMs);
+            }, _AUTOPLAY_MS);
         }
 
         function _stopAutoplay() {
@@ -491,8 +445,7 @@
             } else {
                 _next();
                 _startAutoplay();
-                const opt = _autoplayOptions[_currentDurationIndex];
-                _showStatus(`Autoplay On (${opt.label})`, true);
+                _showStatus("Autoplay On");
             }
         }
 
