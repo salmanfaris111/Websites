@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
+<html>
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -332,12 +333,8 @@
             justify-content: center;
             flex-grow: 1;
             width: 100%;
-            max-width: 100vw;
-            padding: 76px 18px 92px 18px;
             pointer-events: none;
-            position: relative;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            position: relative
         }
 
         .a4 {
@@ -374,8 +371,7 @@
             margin-bottom: 10px;
             display: flex;
             gap: 15px;
-            z-index: 5;
-            flex-shrink: 0;
+            z-index: 5
         }
 
         .a8 {
@@ -386,32 +382,18 @@
             display: inline-block
         }
 
-        /* Expand across screen width and wrap gracefully for huge values like trillions+ */
         .a9 {
             font-size: 18vw;
-            line-height: 1.08;
+            line-height: 1;
             text-align: center;
-            padding: 0 8px;
+            padding: 0 16px;
             pointer-events: auto;
             outline: none;
-            white-space: normal;
-            overflow-wrap: anywhere;
-            word-break: break-word;
-            font-variant-numeric: tabular-nums;
-            width: 100%;
+            white-space: nowrap;
             max-width: 100%;
             z-index: 5;
             font-weight: 100;
             transition: font-size 0.15s ease-out;
-        }
-
-        /* Allow text selection & cursor placement anywhere inside the counter while editing */
-        .a9.editing {
-            user-select: text !important;
-            -webkit-user-select: text !important;
-            touch-action: manipulation !important;
-            cursor: text !important;
-            caret-color: #ffffff;
         }
 
         .b1 {
@@ -423,8 +405,7 @@
             margin-top: 25px;
             opacity: 0;
             transition: opacity .8s ease-in-out;
-            z-index: 5;
-            flex-shrink: 0;
+            z-index: 5
         }
 
         .b1.v {
@@ -719,6 +700,7 @@
             <button class="menu-item" id="new-counter-menu"><span>New Counter</span></button>
             <button class="menu-item" id="rename-counter-menu" style="display:none;"><span>Rename Counter</span></button>
             <button class="menu-item danger" id="delete-counter-menu" style="display:none;"><span>Delete Counter</span></button>
+            <button class="menu-item" id="fs-btn-menu"><span>Fullscreen</span></button>
             <button class="menu-item" id="goal-btn-menu"><span>Set Goal</span></button>
             <button class="menu-item" id="hint-btn-menu"><span>Hide Bottom Hint</span></button>
             <button class="menu-item" id="lock-btn-menu"><span>Lock Screen</span></button>
@@ -726,7 +708,7 @@
         </div>
     </div>
     <div id="x3" class="b3">
-        <span id="x4">edit with keyboard • enter or close keyboard to finish</span>
+        <span id="x4"></span>
     </div>
     <div id="undo-toast" class="undo-toast" role="status" aria-live="polite">
         <span id="undo-toast-text" class="undo-toast-text"></span>
@@ -736,15 +718,15 @@
     <div class="a3">
         <div id="x6" class="a4">
             <svg class="a5" width="100%" height="100%" viewBox="0 0 100 100">
-                <circle class="a6" stroke-width="2" fill="transparent" r="48" cx="50" cy="50" style="stroke-dasharray: 301.593, 301.593;"></circle>
+                <circle class="a6" stroke-width="2" fill="transparent" r="48" cx="50" cy="50" />
             </svg>
         </div>
         <div class="a7">
             <span id="x7" class="a8"></span>
             <span id="x8" class="a8"></span>
         </div>
-        <div id="x9" class="a9 editing" contenteditable="true" inputmode="numeric" style="font-size: 8vw;">65,556,665,959,295,959,595,929,929,292,959,595,922,952,915,656,655,666,666,666,622,232,882,259,558,856,708</div>
-        <div id="y1" class="b1">Tap anywhere to count</div>
+        <div id="x9" class="a9" contenteditable="false" inputmode="numeric">0</div>
+        <div id="y1" class="b1 v">Tap anywhere to count</div>
     </div>
     <div class="b2">
         <span>swipe up: edit</span>
@@ -757,8 +739,9 @@
         <div class="slider-track">
             <span class="slider-text">Swipe to unlock</span>
             <div class="slider-handle" id="slider-handle">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18l6-6-6-6"></path>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6" />
                 </svg>
             </div>
         </div>
@@ -767,8 +750,9 @@
         <div class="slider-track">
             <span class="slider-text">Goal reached • Slide off</span>
             <div class="slider-handle" id="goal-slider-handle">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18l6-6-6-6"></path>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6" />
                 </svg>
             </div>
         </div>
@@ -786,7 +770,7 @@
                 switcher = d.getElementById('counter-switcher'), newCounterMenu = d.getElementById('new-counter-menu'),
                 renameCounterMenu = d.getElementById('rename-counter-menu'), deleteCounterMenu = d.getElementById('delete-counter-menu'),
                 mb = d.getElementById('menu-btn'), md = d.getElementById('menu-dropdown'),
-                lbMenu = d.getElementById('lock-btn-menu'),
+                lbMenu = d.getElementById('lock-btn-menu'), fsMenu = d.getElementById('fs-btn-menu'),
                 goalMenu = d.getElementById('goal-btn-menu'), hintMenu = d.getElementById('hint-btn-menu'),
                 installMenu = d.getElementById('install-btn-menu'),
                 lo = d.getElementById('lock-overlay'), sh = d.getElementById('slider-handle'),
@@ -796,56 +780,14 @@
 
             f.contentEditable = 'false';
 
-            // Tracks whether the user is actively editing the counter value via keyboard
-            let isEditingNumber = false;
-            let keyboardWasOpenDuringEdit = false;
-            let editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
-            let keyboardDismissDebounce = null;
-            let programFocusGuardUntil = 0;
-
-            // Safely parses non-negative integers (including trillions+ / big numbers)
-            function _parseBigCount(raw, fallback = 0n) {
-                if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
-                if (typeof raw === 'number') {
-                    if (!Number.isFinite(raw) || raw < 0) return fallback;
-                    return BigInt(Math.floor(raw));
-                }
-                if (typeof raw === 'string') {
-                    const cleaned = raw.replace(/[^\d]/g, '');
-                    if (!cleaned) return fallback;
-                    try {
-                        return BigInt(cleaned);
-                    } catch (err) {
-                        return fallback;
-                    }
-                }
-                return fallback;
-            }
-
-            // Formats a BigInt counter with comma separators without losing precision past 2^53
-            function _formatBigCount(val) {
-                const bigVal = _parseBigCount(val, 0n);
-                const str = bigVal.toString();
-                return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            }
-
-            // Immediately cancels any ongoing or queued speech synthesis
-            function _stopSpeech() {
-                if ('speechSynthesis' in w) {
-                    try {
-                        w.speechSynthesis.cancel();
-                    } catch (err) {}
-                }
-            }
-
             function _loadCounters() {
                 const fallbackDefault = {
                     id: PERMANENT_ID,
                     name: 'Counter',
                     permanent: true,
-                    v: _parseBigCount(localStorage.getItem(k.c), 0n).toString(),
-                    st: Math.max(1, parseInt(localStorage.getItem(k.t), 10) || 1),
-                    gl: _parseBigCount(localStorage.getItem(k.g), 0n).toString()
+                    v: parseInt(localStorage.getItem(k.c)) || 0,
+                    st: parseInt(localStorage.getItem(k.t)) || 1,
+                    gl: parseInt(localStorage.getItem(k.g)) || 0
                 };
 
                 try {
@@ -859,9 +801,9 @@
                                     id: isDefault ? PERMANENT_ID : (item.id || ('c_' + idx + '_' + Date.now())),
                                     name: isDefault ? 'Counter' : ((item.name && String(item.name).trim()) || ('Counter ' + (idx + 1))),
                                     permanent: isDefault,
-                                    v: _parseBigCount(item.v, 0n).toString(),
-                                    st: Math.max(1, parseInt(item.st, 10) || 1),
-                                    gl: _parseBigCount(item.gl, 0n).toString()
+                                    v: parseInt(item.v) || 0,
+                                    st: parseInt(item.st) || 1,
+                                    gl: parseInt(item.gl) || 0
                                 };
                             });
                             if (!mapped.some(c => c.id === PERMANENT_ID)) {
@@ -886,9 +828,9 @@
             }
 
             let currentCounter = _getActiveCounter(),
-                v = _parseBigCount(currentCounter.v, 0n),
-                st = Math.max(1, parseInt(currentCounter.st, 10) || 1),
-                gl = _parseBigCount(currentCounter.gl, 0n),
+                v = currentCounter.v,
+                st = currentCounter.st,
+                gl = currentCounter.gl,
                 sn = localStorage.getItem(k.s) !== 'false',
                 hh = localStorage.getItem(k.h) === 'true',
                 wakeLock = null, deferredInstallPrompt = null,
@@ -915,214 +857,6 @@
                 cr = rd * 2 * Math.PI;
 
             rg.style.strokeDasharray = `${cr} ${cr}`;
-
-            // Counts how many characters exist before a given DOM node/offset inside `f`
-            function _getCaretCharIndex(container, targetNode, targetOffset) {
-                let count = 0;
-                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-                let node = walker.nextNode();
-                while (node) {
-                    if (node === targetNode) {
-                        return count + Math.min(targetOffset, node.textContent.length);
-                    }
-                    count += node.textContent.length;
-                    node = walker.nextNode();
-                }
-                return count;
-            }
-
-            // Restores caret position by character index inside `f`
-            function _setCaretByCharIndex(container, charIndex) {
-                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-                let node = walker.nextNode();
-                let remaining = Math.max(0, charIndex);
-
-                while (node) {
-                    const len = node.textContent.length;
-                    if (remaining <= len) {
-                        const range = d.createRange();
-                        range.setStart(node, remaining);
-                        range.collapse(true);
-                        const sel = w.getSelection();
-                        sel.removeAllRanges();
-                        sel.addRange(range);
-                        return;
-                    }
-                    remaining -= len;
-                    node = walker.nextNode();
-                }
-
-                // Fallback to end of container
-                const range = d.createRange();
-                range.selectNodeContents(container);
-                range.collapse(false);
-                const sel = w.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
-            }
-
-            // Formats raw digits with commas while preserving cursor position during live editing
-            function _formatEditableDigitsInPlace(keepCaret = true) {
-                if (!isEditingNumber) return;
-
-                let caretDigitPos = null;
-                if (keepCaret) {
-                    const sel = w.getSelection();
-                    if (sel && sel.rangeCount > 0) {
-                        const range = sel.getRangeAt(0);
-                        const prefixChars = _getCaretCharIndex(f, range.startContainer, range.startOffset);
-                        const fullText = f.textContent || '';
-                        const beforeCaret = fullText.slice(0, prefixChars);
-                        caretDigitPos = beforeCaret.replace(/[^\d]/g, '').length;
-                    }
-                }
-
-                const rawDigits = (f.textContent || '').replace(/[^\d]/g, '');
-                let normalizedDigits = rawDigits;
-                if (rawDigits.length > 1) {
-                    normalizedDigits = rawDigits.replace(/^0+/, '');
-                    if (normalizedDigits === '') normalizedDigits = '0';
-                }
-
-                const formatted = normalizedDigits
-                    ? normalizedDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-                    : '';
-
-                _updateNumberSize(formatted || '0');
-
-                if (f.textContent !== formatted) {
-                    f.textContent = formatted;
-                }
-
-                if (keepCaret && caretDigitPos !== null) {
-                    let digitsSeen = 0;
-                    let targetFormattedIndex = formatted.length;
-                    for (let idx = 0; idx < formatted.length; idx++) {
-                        if (/\d/.test(formatted[idx])) {
-                            if (digitsSeen === caretDigitPos) {
-                                targetFormattedIndex = idx;
-                                break;
-                            }
-                            digitsSeen++;
-                        }
-                    }
-                    _setCaretByCharIndex(f, targetFormattedIndex);
-                }
-            }
-
-            // Enters edit mode on swipe up and opens the virtual keyboard
-            function _enterEditMode() {
-                if (isEditingNumber) return;
-                _stopSpeech();
-                isEditingNumber = true;
-                keyboardWasOpenDuringEdit = false;
-                editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
-                if (keyboardDismissDebounce) {
-                    clearTimeout(keyboardDismissDebounce);
-                    keyboardDismissDebounce = null;
-                }
-
-                f.contentEditable = 'true';
-                f.classList.add('editing');
-                const formatted = _formatBigCount(v);
-                f.textContent = formatted;
-                _updateNumberSize(formatted);
-
-                programFocusGuardUntil = Date.now() + 350;
-                f.focus({ preventScroll: false });
-
-                const r = d.createRange();
-                const s = w.getSelection();
-                r.selectNodeContents(f);
-                r.collapse(false);
-                s.removeAllRanges();
-                s.addRange(r);
-            }
-
-            // Commits the edited value and exits edit mode
-            function _commitAndExitEditMode(showToast = true) {
-                if (!isEditingNumber) return;
-                if (keyboardDismissDebounce) {
-                    clearTimeout(keyboardDismissDebounce);
-                    keyboardDismissDebounce = null;
-                }
-                isEditingNumber = false;
-                keyboardWasOpenDuringEdit = false;
-                f.classList.remove('editing');
-                f.contentEditable = 'false';
-
-                const parsed = _parseBigCount(f.textContent || '', 0n);
-                const changed = parsed !== v;
-                v = parsed;
-                if (v === 0n) {
-                    _stopSpeech();
-                }
-
-                const sel = w.getSelection();
-                if (sel) sel.removeAllRanges();
-                if (d.activeElement === f && typeof f.blur === 'function') {
-                    f.blur();
-                }
-
-                _w();
-                _x();
-                _u();
-
-                if (showToast && changed) {
-                    _z(`set to ${_formatBigCount(v)}`, 1800);
-                }
-            }
-
-            // Keeps focus on `f` when the user taps on the screen or tries to blur away while editing,
-            // so only keyboard actions (Enter/Done or hiding the keyboard) close edit mode.
-            function _reassertEditFocus() {
-                if (!isEditingNumber) return;
-                programFocusGuardUntil = Date.now() + 250;
-                if (f.contentEditable !== 'true') {
-                    f.contentEditable = 'true';
-                }
-                if (!f.classList.contains('editing')) {
-                    f.classList.add('editing');
-                }
-                if (d.activeElement !== f) {
-                    f.focus({ preventScroll: true });
-                }
-            }
-
-            // Monitors visualViewport height changes to detect when the on-screen keyboard opens and then closes
-            function _handleViewportResizeForEdit() {
-                if (!isEditingNumber) {
-                    editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
-                    return;
-                }
-
-                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
-                const heightDrop = editBaselineHeight - currentHeight;
-
-                if (heightDrop > 110) {
-                    keyboardWasOpenDuringEdit = true;
-                    if (keyboardDismissDebounce) {
-                        clearTimeout(keyboardDismissDebounce);
-                        keyboardDismissDebounce = null;
-                    }
-                    return;
-                }
-
-                if (keyboardWasOpenDuringEdit && heightDrop <= 60) {
-                    if (keyboardDismissDebounce) clearTimeout(keyboardDismissDebounce);
-                    keyboardDismissDebounce = setTimeout(() => {
-                        keyboardDismissDebounce = null;
-                        if (isEditingNumber) {
-                            _commitAndExitEditMode(true);
-                        }
-                    }, 90);
-                }
-            }
-
-            if (w.visualViewport) {
-                w.visualViewport.addEventListener('resize', _handleViewportResizeForEdit);
-            }
-            w.addEventListener('resize', _handleViewportResizeForEdit);
 
             function _dismissMobileKeyboard() {
                 try {
@@ -1158,8 +892,6 @@
             d.addEventListener('visibilitychange', () => {
                 if (d.visibilityState === 'visible') {
                     _requestWakeLock();
-                } else {
-                    _stopSpeech();
                 }
             });
 
@@ -1223,16 +955,13 @@
             function _u() {
                 if (stt) clearTimeout(stt);
                 i.classList.remove('v');
-                stt = setTimeout(() => { if(!isLockout && !isEditingNumber) i.classList.add('v') }, 5e3)
+                stt = setTimeout(() => { if(!isLockout) i.classList.add('v') }, 5e3)
             }
 
             function _p(textToSpeak) {
-                if (sn) {
-                    _stopSpeech();
-                    return;
-                }
+                if (sn) return;
                 if ('speechSynthesis' in w) {
-                    _stopSpeech();
+                    w.speechSynthesis.cancel();
 
                     const utterance = new SpeechSynthesisUtterance(textToSpeak.toString());
                     utterance.rate = 1.15;
@@ -1243,66 +972,51 @@
                 }
             }
 
-            // Computes a smooth progress ratio for progress ring even when numbers exceed Number.MAX_SAFE_INTEGER
-            function _computeGoalRatio(currentBig, goalBig) {
-                if (goalBig <= 0n) return 0;
-                if (currentBig >= goalBig) return 1;
-                const scale = 1000000n;
-                const scaled = (currentBig * scale) / goalBig;
-                return Math.min(1, Number(scaled) / Number(scale));
-            }
-
             function _up() {
-                if (gl > 0n) {
+                if (gl > 0) {
                     pc.classList.add('active');
-                    const ratio = _computeGoalRatio(v, gl);
-                    const o = cr - ratio * cr;
+                    const o = cr - (Math.min(v, gl) / gl) * cr;
                     rg.style.strokeDashoffset = o;
                     rg.style.opacity = v >= gl ? 1 : .3;
                     rg.style.stroke = v >= gl ? 'var(--accent)' : '#fff'
                 } else pc.classList.remove('active')
             }
 
-            // Scales font size based on digit count so big numbers stay legible while wrapping across lines
             function _updateNumberSize(formattedText) {
                 const len = formattedText.length;
                 if (len <= 4) {
                     f.style.fontSize = '18vw';
-                } else if (len <= 8) {
-                    f.style.fontSize = '15vw';
-                } else if (len <= 13) {
-                    f.style.fontSize = '12vw';
-                } else if (len <= 20) {
-                    f.style.fontSize = '9.5vw';
+                } else if (len <= 6) {
+                    f.style.fontSize = '14vw';
+                } else if (len <= 9) {
+                    f.style.fontSize = '10vw';
                 } else {
-                    f.style.fontSize = '8vw';
+                    f.style.fontSize = '7.5vw';
                 }
             }
 
             function _w() {
                 currentCounter = _getActiveCounter();
-                currentCounter.v = v.toString();
+                currentCounter.v = v;
                 currentCounter.st = st;
-                currentCounter.gl = gl.toString();
+                currentCounter.gl = gl;
 
                 const isCustomCounter = !(currentCounter.permanent || currentCounter.id === PERMANENT_ID);
                 renameCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
                 deleteCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
 
                 titleText.textContent = currentCounter.name;
-                if (!isEditingNumber) {
-                    const formatted = _formatBigCount(v);
-                    f.textContent = formatted;
-                    _updateNumberSize(formatted);
-                }
+                const formatted = v.toLocaleString('en-US');
+                f.textContent = formatted;
+                _updateNumberSize(formatted);
 
                 if (st > 1) {
-                    sd.textContent = 'Increment: ' + st.toLocaleString('en-US');
+                    sd.textContent = 'Increment: ' + st;
                     sd.classList.add('v')
                 } else sd.classList.remove('v');
 
-                if (gl > 0n) {
-                    gd.textContent = 'Goal: ' + _formatBigCount(gl);
+                if (gl > 0) {
+                    gd.textContent = 'Goal: ' + gl.toLocaleString('en-US');
                     gd.classList.add('v')
                 } else gd.classList.remove('v');
                 _up();
@@ -1313,16 +1027,16 @@
 
             function _x() {
                 currentCounter = _getActiveCounter();
-                currentCounter.v = v.toString();
+                currentCounter.v = v;
                 currentCounter.st = st;
-                currentCounter.gl = gl.toString();
+                currentCounter.gl = gl;
 
                 localStorage.setItem(k.list, JSON.stringify(counters));
                 localStorage.setItem(k.active, activeId);
-                localStorage.setItem(k.c, v.toString());
+                localStorage.setItem(k.c, v);
                 localStorage.setItem(k.s, sn);
                 localStorage.setItem(k.t, st);
-                localStorage.setItem(k.g, gl.toString());
+                localStorage.setItem(k.g, gl);
                 localStorage.setItem(k.h, hh);
             }
 
@@ -1398,13 +1112,13 @@
 
             function _incrementCounter() {
                 const p = v;
-                v += BigInt(st);
-                if (gl > 0n && p < gl && v >= gl) {
-                    _p(`${_formatBigCount(v)}. Goal reached`);
+                v += st;
+                if (gl > 0 && p < gl && v >= gl) {
+                    _p(`${v}. Goal reached`);
                     if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
                     _triggerGoalLockout();
                 } else {
-                    _p(_formatBigCount(v));
+                    _p(v);
                 }
                 _w();
                 _x();
@@ -1478,17 +1192,17 @@
                 });
             }
 
+            // Collapses any transient state when closing/reopening switcher
             function _closeOpenSwipeRows() {}
 
             function _switchToCounter(id) {
                 const found = counters.find(c => c.id === id);
                 if (!found) return;
-                _stopSpeech();
                 activeId = found.id;
                 currentCounter = found;
-                v = _parseBigCount(found.v, 0n);
-                st = Math.max(1, parseInt(found.st, 10) || 1);
-                gl = _parseBigCount(found.gl, 0n);
+                v = parseInt(found.v) || 0;
+                st = parseInt(found.st) || 1;
+                gl = parseInt(found.gl) || 0;
                 _w();
                 _x();
             }
@@ -1508,9 +1222,9 @@
                         id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         name: cleanName,
                         permanent: false,
-                        v: '0',
+                        v: 0,
                         st: 1,
-                        gl: '0'
+                        gl: 0
                     };
                     counters.push(newItem);
                     _switchToCounter(newItem.id);
@@ -1555,7 +1269,6 @@
                     const confirmed = w.confirm(`Delete "${target.name}"?`);
                     if (!confirmed) return;
 
-                    _stopSpeech();
                     const deletedSnapshot = { ...target };
                     const deletedIndex = targetIndex;
                     const previousActiveId = activeId;
@@ -1584,6 +1297,126 @@
                 }, 40);
             }
 
+            // Enables touch/pointer drag-to-reorder on the counter list in Edit Counter List mode
+            function _attachReorderGesture(wrap, handleEl, counterId) {
+                let dragging = false;
+                let longPressTimer = null;
+                let startY = 0;
+                let lastY = 0;
+
+                const _startReorderDrag = (clientY) => {
+                    dragging = true;
+                    startY = clientY;
+                    lastY = clientY;
+                    wrap.classList.add('is-dragging');
+                    if (navigator.vibrate) navigator.vibrate(25);
+                };
+
+                const _moveReorderDrag = (clientY) => {
+                    if (!dragging) return;
+                    const dy = clientY - lastY;
+                    wrap.style.transform = `translateY(${clientY - startY}px)`;
+
+                    const wraps = Array.from(switcher.querySelectorAll('.counter-swipe-wrap'));
+                    const currentIdx = wraps.indexOf(wrap);
+                    if (currentIdx === -1) return;
+
+                    const rect = wrap.getBoundingClientRect();
+                    const midY = rect.top + rect.height / 2;
+
+                    if (dy > 0 && currentIdx < wraps.length - 1) {
+                        const nextWrap = wraps[currentIdx + 1];
+                        const nextRect = nextWrap.getBoundingClientRect();
+                        if (midY > nextRect.top + nextRect.height / 2) {
+                            switcher.insertBefore(nextWrap, wrap);
+                            startY += nextRect.height;
+                            wrap.style.transform = `translateY(${clientY - startY}px)`;
+                        }
+                    } else if (dy < 0 && currentIdx > 0) {
+                        const prevWrap = wraps[currentIdx - 1];
+                        const prevRect = prevWrap.getBoundingClientRect();
+                        if (midY < prevRect.top + prevRect.height / 2) {
+                            switcher.insertBefore(wrap, prevWrap);
+                            startY -= prevRect.height;
+                            wrap.style.transform = `translateY(${clientY - startY}px)`;
+                        }
+                    }
+                    lastY = clientY;
+                };
+
+                const _endReorderDrag = () => {
+                    if (longPressTimer) {
+                        clearTimeout(longPressTimer);
+                        longPressTimer = null;
+                    }
+                    if (!dragging) return;
+                    dragging = false;
+                    wrap.classList.remove('is-dragging');
+                    wrap.style.transform = '';
+
+                    const orderedIds = Array.from(switcher.querySelectorAll('.counter-swipe-wrap'))
+                        .map(el => el.dataset.counterId)
+                        .filter(Boolean);
+
+                    if (orderedIds.length === counters.length) {
+                        counters.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
+                        _x();
+                    }
+                    _renderCounterSwitcher();
+                };
+
+                handleEl.addEventListener('touchstart', e => {
+                    e.stopPropagation();
+                    suppressBodyTapUntil = Date.now() + 600;
+                    const t = e.touches[0];
+                    startY = t.clientY;
+                    lastY = t.clientY;
+                    longPressTimer = setTimeout(() => {
+                        longPressTimer = null;
+                        _startReorderDrag(lastY);
+                    }, 180);
+                }, { passive: true });
+
+                handleEl.addEventListener('touchmove', e => {
+                    e.stopPropagation();
+                    const t = e.touches[0];
+                    if (longPressTimer && Math.abs(t.clientY - startY) > 6) {
+                        clearTimeout(longPressTimer);
+                        longPressTimer = null;
+                        _startReorderDrag(t.clientY);
+                    }
+                    if (dragging) {
+                        e.preventDefault();
+                        _moveReorderDrag(t.clientY);
+                    }
+                }, { passive: false });
+
+                handleEl.addEventListener('touchend', e => {
+                    e.stopPropagation();
+                    suppressBodyTapUntil = Date.now() + 500;
+                    _endReorderDrag();
+                });
+
+                handleEl.addEventListener('touchcancel', () => {
+                    _endReorderDrag();
+                }, { passive: true });
+
+                handleEl.addEventListener('mousedown', e => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    _startReorderDrag(e.clientY);
+
+                    const onMouseMove = ev => _moveReorderDrag(ev.clientY);
+                    const onMouseUp = () => {
+                        w.removeEventListener('mousemove', onMouseMove);
+                        w.removeEventListener('mouseup', onMouseUp);
+                        _endReorderDrag();
+                    };
+                    w.addEventListener('mousemove', onMouseMove);
+                    w.addEventListener('mouseup', onMouseUp);
+                });
+            }
+
             function _renderCounterSwitcher() {
                 switcher.innerHTML = '';
                 counters.forEach(item => {
@@ -1605,7 +1438,7 @@
 
                     const valSpan = d.createElement('span');
                     valSpan.className = 'counter-row-val';
-                    valSpan.textContent = _formatBigCount(_parseBigCount(item.v, 0n));
+                    valSpan.textContent = (parseInt(item.v) || 0).toLocaleString('en-US');
                     metaSpan.appendChild(valSpan);
 
                     row.appendChild(metaSpan);
@@ -1660,6 +1493,7 @@
                 switcher.appendChild(footer);
             }
 
+            // Chrome-like press & swipe-down selection on top-left counter button
             let switcherWasOpenOnTouchStart = false;
 
             titleBtn.addEventListener('touchstart', e => {
@@ -1725,6 +1559,7 @@
                     }
                 }
 
+                // Simple tap (no downward drag): if menu was already open on touchstart, close it
                 if (!titleDraggedDown && switcherWasOpenOnTouchStart) {
                     switcher.classList.remove('active');
                     _syncSwitcherOpenState();
@@ -1760,6 +1595,7 @@
                 _syncSwitcherOpenState();
             };
 
+            // Chrome-like press & swipe-down selection on top-right 3-dot menu button
             mb.addEventListener('touchstart', e => {
                 if (lk || isLockout) return;
                 e.stopPropagation();
@@ -1874,18 +1710,10 @@
                     switcher.classList.remove('active');
                     _syncSwitcherOpenState();
                 }
-
-                // While editing, clicking/tapping anywhere else on screen does NOT exit edit mode
-                if (isEditingNumber) {
-                    if (!e.target.closest('#x9')) {
-                        _reassertEditFocus();
-                    }
-                    return;
-                }
-
                 if (Date.now() < suppressBodyTapUntil) return;
                 if (lk || isLockout) return;
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
+                if (f.contentEditable === 'true') return;
                 _u();
                 _incrementCounter();
             });
@@ -1924,25 +1752,30 @@
                 if (navigator.vibrate) navigator.vibrate(50)
             };
 
+            fsMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                if (!d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => { });
+                else d.exitFullscreen().catch(() => { })
+            };
+
             function triggerSetGoal() {
                 if (d.activeElement && typeof d.activeElement.blur === 'function') {
                     d.activeElement.blur();
                 }
                 setTimeout(() => {
-                    const currentLabel = gl > 0n ? _formatBigCount(gl) : 'none';
-                    const r = prompt('Set Target Goal (current: ' + currentLabel + '). Enter 0 to remove.', gl > 0n ? gl.toString() : '');
+                    const r = prompt('Set Target Goal (current: ' + (gl || 'none') + '). Enter 0 to remove.', gl || '');
                     _dismissMobileKeyboard();
                     setTimeout(_dismissMobileKeyboard, 150);
                     setTimeout(_dismissMobileKeyboard, 350);
                     if (r !== null) {
-                        const cleaned = r.replace(/[^\d]/g, '');
-                        if (cleaned !== '') {
-                            const n = _parseBigCount(cleaned, 0n);
+                        const n = parseInt(r);
+                        if (!isNaN(n) && n >= 0) {
                             gl = n;
-                            if (gl > 0n) {
-                                v = 0n;
-                                _stopSpeech();
-                                _z(`goal set to ${_formatBigCount(gl)}`, 2000);
+                            if (gl > 0) {
+                                v = 0;
+                                _z(`goal set to ${gl}`, 2000);
                             } else {
                                 _z('goal removed', 2000);
                             }
@@ -1991,7 +1824,7 @@
 
             function _completeGoalTurnOff() {
                 gDragging = false;
-                gl = 0n;
+                gl = 0;
                 isLockout = false;
                 d.body.classList.remove('lockout-active');
                 go.classList.remove('active');
@@ -2057,65 +1890,23 @@
                 if (gDragging) _onGoalSlideEnd();
             });
 
-            // Pressing Enter / Done on keyboard commits and closes edit mode
             f.addEventListener('keydown', e => {
-                if (!isEditingNumber) return;
-                if (e.key === 'Enter' || e.keyCode === 13) {
+                if (e.key === 'Enter') {
                     e.preventDefault();
-                    _dismissMobileKeyboard();
-                    _commitAndExitEditMode(true);
-                }
-            });
-
-            // Live digit input handling: allows inserting/removing digits at any cursor position
-            f.addEventListener('input', () => {
-                if (!isEditingNumber) return;
-                _formatEditableDigitsInPlace(true);
-            });
-
-            // Prevent unintended blur when tapping outside `f` on screen
-            f.addEventListener('blur', () => {
-                if (!isEditingNumber) return;
-                if (Date.now() < programFocusGuardUntil) {
-                    setTimeout(() => {
-                        if (isEditingNumber && d.activeElement !== f) {
-                            _reassertEditFocus();
-                        }
-                    }, 10);
-                    return;
-                }
-                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
-                const keyboardStillOpen = (editBaselineHeight - currentHeight) > 110;
-                if (keyboardStillOpen) {
-                    setTimeout(() => {
-                        if (isEditingNumber) _reassertEditFocus();
-                    }, 10);
+                    f.blur()
                 }
             });
 
             d.body.addEventListener('touchstart', e => {
                 if (lk || isLockout) return;
-                if (!wakeLock) _requestWakeLock();
-
-                // While editing, let touches on `f` place the cursor naturally, and block screen-tap gestures outside `f`
-                if (isEditingNumber) {
-                    e.stopPropagation();
-                    if (!e.target.closest('#x9')) {
-                        _reassertEditFocus();
-                    }
-                    return;
-                }
-
                 _u();
+                if (!wakeLock) _requestWakeLock();
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
                 nx = e.touches[0].clientX;
                 ny = e.touches[0].clientY;
                 pt = setTimeout(() => {
                     sn = !sn;
                     qf = 1;
-                    if (sn) {
-                        _stopSpeech();
-                    }
                     _x();
                     if (navigator.vibrate) navigator.vibrate(50);
                     _z(sn ? 'Sound off' : 'Sound on', 2000)
@@ -2124,20 +1915,10 @@
 
             d.body.addEventListener('touchend', e => {
                 if (lk || isLockout) return;
-
-                // While editing, do not trigger swipe gestures or close edit mode on screen tap
-                if (isEditingNumber) {
-                    e.stopPropagation();
-                    suppressBodyTapUntil = Date.now() + 350;
-                    if (!e.target.closest('#x9')) {
-                        _reassertEditFocus();
-                    }
-                    return;
-                }
-
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
                 if (pt) { clearTimeout(pt); pt = null }
                 if (qf) { qf = 0; return }
+                if (f.contentEditable === 'true') { f.blur(); return }
 
                 const dx = nx - e.changedTouches[0].clientX,
                     dy = ny - e.changedTouches[0].clientY;
@@ -2148,8 +1929,7 @@
                 } else if (Math.abs(dx) > Math.abs(dy)) {
                     suppressBodyTapUntil = Date.now() + 350;
                     if (dx > 50) {
-                        if (v === 0n) {
-                            _stopSpeech();
+                        if (v === 0) {
                             _z('counter already 0', 1800);
                             return;
                         }
@@ -2157,21 +1937,20 @@
                         const targetCounterId = activeId;
                         const targetCounterName = currentCounter.name;
                         setTimeout(() => {
-                            const confirmed = w.confirm(`Reset "${targetCounterName}" (${_formatBigCount(prevValue)}) to 0?`);
+                            const confirmed = w.confirm(`Reset "${targetCounterName}" (${prevValue.toLocaleString('en-US')}) to 0?`);
                             if (!confirmed) return;
-                            _stopSpeech();
                             if (navigator.vibrate) navigator.vibrate(40);
                             const targetObj = counters.find(c => c.id === targetCounterId);
-                            if (targetObj) targetObj.v = '0';
+                            if (targetObj) targetObj.v = 0;
                             if (activeId === targetCounterId) {
-                                v = 0n;
+                                v = 0;
                                 _w();
                             }
                             _x();
-                            _showUndoToast(`Reset to 0 (was ${_formatBigCount(prevValue)})`, () => {
+                            _showUndoToast(`Reset to 0 (was ${prevValue.toLocaleString('en-US')})`, () => {
                                 const restoreObj = counters.find(c => c.id === targetCounterId);
                                 if (!restoreObj) return;
-                                restoreObj.v = prevValue.toString();
+                                restoreObj.v = prevValue;
                                 if (activeId === targetCounterId) {
                                     v = prevValue;
                                     _w();
@@ -2186,7 +1965,7 @@
                         setTimeout(_dismissMobileKeyboard, 150);
                         setTimeout(_dismissMobileKeyboard, 350);
                         if (r !== null) {
-                            const n = parseInt(r, 10);
+                            const n = parseInt(r);
                             st = (!isNaN(n) && n > 0) ? n : 1;
                             _z(`increment set to ${st}`, 2000);
                             _w(); _x()
@@ -2195,27 +1974,25 @@
                 } else {
                     suppressBodyTapUntil = Date.now() + 350;
                     if (dy > 50) {
-                        _enterEditMode();
+                        f.contentEditable = 'true';
+                        f.focus();
+                        const r = d.createRange(), s = w.getSelection();
+                        r.selectNodeContents(f); r.collapse(!1);
+                        s.removeAllRanges(); s.addRange(r)
                     } else if (dy < -50) {
-                        if (v > 0n) {
+                        if (v > 0) {
                             const targetCounterId = activeId;
                             const targetCounterName = currentCounter.name;
                             const currentVal = v;
                             setTimeout(() => {
-                                const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${_formatBigCount(currentVal)} → ${_formatBigCount(currentVal - 1n)})?`);
+                                const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${currentVal.toLocaleString('en-US')} → ${(currentVal - 1).toLocaleString('en-US')})?`);
                                 if (!confirmed) return;
                                 if (navigator.vibrate) navigator.vibrate(40);
                                 const targetObj = counters.find(c => c.id === targetCounterId);
-                                if (targetObj && _parseBigCount(targetObj.v, 0n) > 0n) {
-                                    targetObj.v = (_parseBigCount(targetObj.v, 0n) - 1n).toString();
-                                }
-                                if (activeId === targetCounterId && v > 0n) {
-                                    v = v - 1n;
-                                    if (v === 0n) {
-                                        _stopSpeech();
-                                    } else {
-                                        _p(_formatBigCount(v));
-                                    }
+                                if (targetObj && targetObj.v > 0) targetObj.v -= 1;
+                                if (activeId === targetCounterId && v > 0) {
+                                    v = v - 1;
+                                    _p(v);
                                     _w();
                                 }
                                 _x();
@@ -2226,10 +2003,21 @@
                 }
             });
 
+            d.addEventListener('fullscreenchange', () => {
+                d.body.classList.toggle('f', !!d.fullscreenElement)
+            });
+
+            f.onblur = () => {
+                f.contentEditable = 'false';
+                let r = f.textContent.replace(/[^\d]/g, '');
+                v = r === '' ? 0 : parseInt(r);
+                _w(); _x(); _u()
+            };
+
             _w();
             _x();
             stt = setTimeout(() => { i.classList.add('v') }, 0)
         })()
     </script>
-
-</body></html>
+</body>
+</html>
