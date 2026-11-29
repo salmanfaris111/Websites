@@ -333,8 +333,12 @@
             justify-content: center;
             flex-grow: 1;
             width: 100%;
+            max-width: 100vw;
+            padding: 76px 18px 92px 18px;
             pointer-events: none;
-            position: relative
+            position: relative;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .a4 {
@@ -371,7 +375,8 @@
             margin-bottom: 10px;
             display: flex;
             gap: 15px;
-            z-index: 5
+            z-index: 5;
+            flex-shrink: 0;
         }
 
         .a8 {
@@ -382,14 +387,19 @@
             display: inline-block
         }
 
+        /* Expand across screen width and wrap gracefully for huge values like trillions+ */
         .a9 {
             font-size: 18vw;
-            line-height: 1;
+            line-height: 1.08;
             text-align: center;
-            padding: 0 16px;
+            padding: 0 8px;
             pointer-events: auto;
             outline: none;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            font-variant-numeric: tabular-nums;
+            width: 100%;
             max-width: 100%;
             z-index: 5;
             font-weight: 100;
@@ -405,7 +415,8 @@
             margin-top: 25px;
             opacity: 0;
             transition: opacity .8s ease-in-out;
-            z-index: 5
+            z-index: 5;
+            flex-shrink: 0;
         }
 
         .b1.v {
@@ -779,14 +790,40 @@
 
             f.contentEditable = 'false';
 
+            // Safely parses non-negative integers (including trillions+ / big numbers)
+            function _parseBigCount(raw, fallback = 0) {
+                if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
+                if (typeof raw === 'number') {
+                    if (!Number.isFinite(raw) || raw < 0) return fallback;
+                    return BigInt(Math.floor(raw));
+                }
+                if (typeof raw === 'string') {
+                    const cleaned = raw.replace(/[^\d]/g, '');
+                    if (!cleaned) return fallback;
+                    try {
+                        return BigInt(cleaned);
+                    } catch (err) {
+                        return fallback;
+                    }
+                }
+                return fallback;
+            }
+
+            // Formats a BigInt counter with comma separators without losing precision past 2^53
+            function _formatBigCount(val) {
+                const bigVal = _parseBigCount(val, 0n);
+                const str = bigVal.toString();
+                return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
             function _loadCounters() {
                 const fallbackDefault = {
                     id: PERMANENT_ID,
                     name: 'Counter',
                     permanent: true,
-                    v: parseInt(localStorage.getItem(k.c)) || 0,
-                    st: parseInt(localStorage.getItem(k.t)) || 1,
-                    gl: parseInt(localStorage.getItem(k.g)) || 0
+                    v: _parseBigCount(localStorage.getItem(k.c), 0n).toString(),
+                    st: Math.max(1, parseInt(localStorage.getItem(k.t), 10) || 1),
+                    gl: _parseBigCount(localStorage.getItem(k.g), 0n).toString()
                 };
 
                 try {
@@ -800,9 +837,9 @@
                                     id: isDefault ? PERMANENT_ID : (item.id || ('c_' + idx + '_' + Date.now())),
                                     name: isDefault ? 'Counter' : ((item.name && String(item.name).trim()) || ('Counter ' + (idx + 1))),
                                     permanent: isDefault,
-                                    v: parseInt(item.v) || 0,
-                                    st: parseInt(item.st) || 1,
-                                    gl: parseInt(item.gl) || 0
+                                    v: _parseBigCount(item.v, 0n).toString(),
+                                    st: Math.max(1, parseInt(item.st, 10) || 1),
+                                    gl: _parseBigCount(item.gl, 0n).toString()
                                 };
                             });
                             if (!mapped.some(c => c.id === PERMANENT_ID)) {
@@ -827,9 +864,9 @@
             }
 
             let currentCounter = _getActiveCounter(),
-                v = currentCounter.v,
-                st = currentCounter.st,
-                gl = currentCounter.gl,
+                v = _parseBigCount(currentCounter.v, 0n),
+                st = Math.max(1, parseInt(currentCounter.st, 10) || 1),
+                gl = _parseBigCount(currentCounter.gl, 0n),
                 sn = localStorage.getItem(k.s) !== 'false',
                 hh = localStorage.getItem(k.h) === 'true',
                 wakeLock = null, deferredInstallPrompt = null,
@@ -971,51 +1008,64 @@
                 }
             }
 
+            // Computes a smooth progress ratio for progress ring even when numbers exceed Number.MAX_SAFE_INTEGER
+            function _computeGoalRatio(currentBig, goalBig) {
+                if (goalBig <= 0n) return 0;
+                if (currentBig >= goalBig) return 1;
+                const scale = 1000000n;
+                const scaled = (currentBig * scale) / goalBig;
+                return Math.min(1, Number(scaled) / Number(scale));
+            }
+
             function _up() {
-                if (gl > 0) {
+                if (gl > 0n) {
                     pc.classList.add('active');
-                    const o = cr - (Math.min(v, gl) / gl) * cr;
+                    const ratio = _computeGoalRatio(v, gl);
+                    const o = cr - ratio * cr;
                     rg.style.strokeDashoffset = o;
                     rg.style.opacity = v >= gl ? 1 : .3;
                     rg.style.stroke = v >= gl ? 'var(--accent)' : '#fff'
                 } else pc.classList.remove('active')
             }
 
+            // Scales font size based on digit count so big numbers stay legible while wrapping across lines
             function _updateNumberSize(formattedText) {
                 const len = formattedText.length;
                 if (len <= 4) {
                     f.style.fontSize = '18vw';
-                } else if (len <= 6) {
-                    f.style.fontSize = '14vw';
-                } else if (len <= 9) {
-                    f.style.fontSize = '10vw';
-                } else {
+                } else if (len <= 7) {
+                    f.style.fontSize = '13.5vw';
+                } else if (len <= 11) {
+                    f.style.fontSize = '9.5vw';
+                } else if (len <= 16) {
                     f.style.fontSize = '7.5vw';
+                } else {
+                    f.style.fontSize = '6.2vw';
                 }
             }
 
             function _w() {
                 currentCounter = _getActiveCounter();
-                currentCounter.v = v;
+                currentCounter.v = v.toString();
                 currentCounter.st = st;
-                currentCounter.gl = gl;
+                currentCounter.gl = gl.toString();
 
                 const isCustomCounter = !(currentCounter.permanent || currentCounter.id === PERMANENT_ID);
                 renameCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
                 deleteCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
 
                 titleText.textContent = currentCounter.name;
-                const formatted = v.toLocaleString('en-US');
+                const formatted = _formatBigCount(v);
                 f.textContent = formatted;
                 _updateNumberSize(formatted);
 
                 if (st > 1) {
-                    sd.textContent = 'Increment: ' + st;
+                    sd.textContent = 'Increment: ' + st.toLocaleString('en-US');
                     sd.classList.add('v')
                 } else sd.classList.remove('v');
 
-                if (gl > 0) {
-                    gd.textContent = 'Goal: ' + gl.toLocaleString('en-US');
+                if (gl > 0n) {
+                    gd.textContent = 'Goal: ' + _formatBigCount(gl);
                     gd.classList.add('v')
                 } else gd.classList.remove('v');
                 _up();
@@ -1026,16 +1076,16 @@
 
             function _x() {
                 currentCounter = _getActiveCounter();
-                currentCounter.v = v;
+                currentCounter.v = v.toString();
                 currentCounter.st = st;
-                currentCounter.gl = gl;
+                currentCounter.gl = gl.toString();
 
                 localStorage.setItem(k.list, JSON.stringify(counters));
                 localStorage.setItem(k.active, activeId);
-                localStorage.setItem(k.c, v);
+                localStorage.setItem(k.c, v.toString());
                 localStorage.setItem(k.s, sn);
                 localStorage.setItem(k.t, st);
-                localStorage.setItem(k.g, gl);
+                localStorage.setItem(k.g, gl.toString());
                 localStorage.setItem(k.h, hh);
             }
 
@@ -1111,13 +1161,13 @@
 
             function _incrementCounter() {
                 const p = v;
-                v += st;
-                if (gl > 0 && p < gl && v >= gl) {
-                    _p(`${v}. Goal reached`);
+                v += BigInt(st);
+                if (gl > 0n && p < gl && v >= gl) {
+                    _p(`${_formatBigCount(v)}. Goal reached`);
                     if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
                     _triggerGoalLockout();
                 } else {
-                    _p(v);
+                    _p(_formatBigCount(v));
                 }
                 _w();
                 _x();
@@ -1199,9 +1249,9 @@
                 if (!found) return;
                 activeId = found.id;
                 currentCounter = found;
-                v = parseInt(found.v) || 0;
-                st = parseInt(found.st) || 1;
-                gl = parseInt(found.gl) || 0;
+                v = _parseBigCount(found.v, 0n);
+                st = Math.max(1, parseInt(found.st, 10) || 1);
+                gl = _parseBigCount(found.gl, 0n);
                 _w();
                 _x();
             }
@@ -1221,9 +1271,9 @@
                         id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         name: cleanName,
                         permanent: false,
-                        v: 0,
+                        v: '0',
                         st: 1,
-                        gl: 0
+                        gl: '0'
                     };
                     counters.push(newItem);
                     _switchToCounter(newItem.id);
@@ -1296,126 +1346,6 @@
                 }, 40);
             }
 
-            // Enables touch/pointer drag-to-reorder on the counter list in Edit Counter List mode
-            function _attachReorderGesture(wrap, handleEl, counterId) {
-                let dragging = false;
-                let longPressTimer = null;
-                let startY = 0;
-                let lastY = 0;
-
-                const _startReorderDrag = (clientY) => {
-                    dragging = true;
-                    startY = clientY;
-                    lastY = clientY;
-                    wrap.classList.add('is-dragging');
-                    if (navigator.vibrate) navigator.vibrate(25);
-                };
-
-                const _moveReorderDrag = (clientY) => {
-                    if (!dragging) return;
-                    const dy = clientY - lastY;
-                    wrap.style.transform = `translateY(${clientY - startY}px)`;
-
-                    const wraps = Array.from(switcher.querySelectorAll('.counter-swipe-wrap'));
-                    const currentIdx = wraps.indexOf(wrap);
-                    if (currentIdx === -1) return;
-
-                    const rect = wrap.getBoundingClientRect();
-                    const midY = rect.top + rect.height / 2;
-
-                    if (dy > 0 && currentIdx < wraps.length - 1) {
-                        const nextWrap = wraps[currentIdx + 1];
-                        const nextRect = nextWrap.getBoundingClientRect();
-                        if (midY > nextRect.top + nextRect.height / 2) {
-                            switcher.insertBefore(nextWrap, wrap);
-                            startY += nextRect.height;
-                            wrap.style.transform = `translateY(${clientY - startY}px)`;
-                        }
-                    } else if (dy < 0 && currentIdx > 0) {
-                        const prevWrap = wraps[currentIdx - 1];
-                        const prevRect = prevWrap.getBoundingClientRect();
-                        if (midY < prevRect.top + prevRect.height / 2) {
-                            switcher.insertBefore(wrap, prevWrap);
-                            startY -= prevRect.height;
-                            wrap.style.transform = `translateY(${clientY - startY}px)`;
-                        }
-                    }
-                    lastY = clientY;
-                };
-
-                const _endReorderDrag = () => {
-                    if (longPressTimer) {
-                        clearTimeout(longPressTimer);
-                        longPressTimer = null;
-                    }
-                    if (!dragging) return;
-                    dragging = false;
-                    wrap.classList.remove('is-dragging');
-                    wrap.style.transform = '';
-
-                    const orderedIds = Array.from(switcher.querySelectorAll('.counter-swipe-wrap'))
-                        .map(el => el.dataset.counterId)
-                        .filter(Boolean);
-
-                    if (orderedIds.length === counters.length) {
-                        counters.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
-                        _x();
-                    }
-                    _renderCounterSwitcher();
-                };
-
-                handleEl.addEventListener('touchstart', e => {
-                    e.stopPropagation();
-                    suppressBodyTapUntil = Date.now() + 600;
-                    const t = e.touches[0];
-                    startY = t.clientY;
-                    lastY = t.clientY;
-                    longPressTimer = setTimeout(() => {
-                        longPressTimer = null;
-                        _startReorderDrag(lastY);
-                    }, 180);
-                }, { passive: true });
-
-                handleEl.addEventListener('touchmove', e => {
-                    e.stopPropagation();
-                    const t = e.touches[0];
-                    if (longPressTimer && Math.abs(t.clientY - startY) > 6) {
-                        clearTimeout(longPressTimer);
-                        longPressTimer = null;
-                        _startReorderDrag(t.clientY);
-                    }
-                    if (dragging) {
-                        e.preventDefault();
-                        _moveReorderDrag(t.clientY);
-                    }
-                }, { passive: false });
-
-                handleEl.addEventListener('touchend', e => {
-                    e.stopPropagation();
-                    suppressBodyTapUntil = Date.now() + 500;
-                    _endReorderDrag();
-                });
-
-                handleEl.addEventListener('touchcancel', () => {
-                    _endReorderDrag();
-                }, { passive: true });
-
-                handleEl.addEventListener('mousedown', e => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    _startReorderDrag(e.clientY);
-
-                    const onMouseMove = ev => _moveReorderDrag(ev.clientY);
-                    const onMouseUp = () => {
-                        w.removeEventListener('mousemove', onMouseMove);
-                        w.removeEventListener('mouseup', onMouseUp);
-                        _endReorderDrag();
-                    };
-                    w.addEventListener('mousemove', onMouseMove);
-                    w.addEventListener('mouseup', onMouseUp);
-                });
-            }
-
             function _renderCounterSwitcher() {
                 switcher.innerHTML = '';
                 counters.forEach(item => {
@@ -1437,7 +1367,7 @@
 
                     const valSpan = d.createElement('span');
                     valSpan.className = 'counter-row-val';
-                    valSpan.textContent = (parseInt(item.v) || 0).toLocaleString('en-US');
+                    valSpan.textContent = _formatBigCount(_parseBigCount(item.v, 0n));
                     metaSpan.appendChild(valSpan);
 
                     row.appendChild(metaSpan);
@@ -1756,17 +1686,19 @@
                     d.activeElement.blur();
                 }
                 setTimeout(() => {
-                    const r = prompt('Set Target Goal (current: ' + (gl || 'none') + '). Enter 0 to remove.', gl || '');
+                    const currentLabel = gl > 0n ? _formatBigCount(gl) : 'none';
+                    const r = prompt('Set Target Goal (current: ' + currentLabel + '). Enter 0 to remove.', gl > 0n ? gl.toString() : '');
                     _dismissMobileKeyboard();
                     setTimeout(_dismissMobileKeyboard, 150);
                     setTimeout(_dismissMobileKeyboard, 350);
                     if (r !== null) {
-                        const n = parseInt(r);
-                        if (!isNaN(n) && n >= 0) {
+                        const cleaned = r.replace(/[^\d]/g, '');
+                        if (cleaned !== '') {
+                            const n = _parseBigCount(cleaned, 0n);
                             gl = n;
-                            if (gl > 0) {
-                                v = 0;
-                                _z(`goal set to ${gl}`, 2000);
+                            if (gl > 0n) {
+                                v = 0n;
+                                _z(`goal set to ${_formatBigCount(gl)}`, 2000);
                             } else {
                                 _z('goal removed', 2000);
                             }
@@ -1815,7 +1747,7 @@
 
             function _completeGoalTurnOff() {
                 gDragging = false;
-                gl = 0;
+                gl = 0n;
                 isLockout = false;
                 d.body.classList.remove('lockout-active');
                 go.classList.remove('active');
@@ -1920,7 +1852,7 @@
                 } else if (Math.abs(dx) > Math.abs(dy)) {
                     suppressBodyTapUntil = Date.now() + 350;
                     if (dx > 50) {
-                        if (v === 0) {
+                        if (v === 0n) {
                             _z('counter already 0', 1800);
                             return;
                         }
@@ -1928,20 +1860,20 @@
                         const targetCounterId = activeId;
                         const targetCounterName = currentCounter.name;
                         setTimeout(() => {
-                            const confirmed = w.confirm(`Reset "${targetCounterName}" (${prevValue.toLocaleString('en-US')}) to 0?`);
+                            const confirmed = w.confirm(`Reset "${targetCounterName}" (${_formatBigCount(prevValue)}) to 0?`);
                             if (!confirmed) return;
                             if (navigator.vibrate) navigator.vibrate(40);
                             const targetObj = counters.find(c => c.id === targetCounterId);
-                            if (targetObj) targetObj.v = 0;
+                            if (targetObj) targetObj.v = '0';
                             if (activeId === targetCounterId) {
-                                v = 0;
+                                v = 0n;
                                 _w();
                             }
                             _x();
-                            _showUndoToast(`Reset to 0 (was ${prevValue.toLocaleString('en-US')})`, () => {
+                            _showUndoToast(`Reset to 0 (was ${_formatBigCount(prevValue)})`, () => {
                                 const restoreObj = counters.find(c => c.id === targetCounterId);
                                 if (!restoreObj) return;
-                                restoreObj.v = prevValue;
+                                restoreObj.v = prevValue.toString();
                                 if (activeId === targetCounterId) {
                                     v = prevValue;
                                     _w();
@@ -1956,7 +1888,7 @@
                         setTimeout(_dismissMobileKeyboard, 150);
                         setTimeout(_dismissMobileKeyboard, 350);
                         if (r !== null) {
-                            const n = parseInt(r);
+                            const n = parseInt(r, 10);
                             st = (!isNaN(n) && n > 0) ? n : 1;
                             _z(`increment set to ${st}`, 2000);
                             _w(); _x()
@@ -1971,19 +1903,21 @@
                         r.selectNodeContents(f); r.collapse(!1);
                         s.removeAllRanges(); s.addRange(r)
                     } else if (dy < -50) {
-                        if (v > 0) {
+                        if (v > 0n) {
                             const targetCounterId = activeId;
                             const targetCounterName = currentCounter.name;
                             const currentVal = v;
                             setTimeout(() => {
-                                const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${currentVal.toLocaleString('en-US')} → ${(currentVal - 1).toLocaleString('en-US')})?`);
+                                const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${_formatBigCount(currentVal)} → ${_formatBigCount(currentVal - 1n)})?`);
                                 if (!confirmed) return;
                                 if (navigator.vibrate) navigator.vibrate(40);
                                 const targetObj = counters.find(c => c.id === targetCounterId);
-                                if (targetObj && targetObj.v > 0) targetObj.v -= 1;
-                                if (activeId === targetCounterId && v > 0) {
-                                    v = v - 1;
-                                    _p(v);
+                                if (targetObj && _parseBigCount(targetObj.v, 0n) > 0n) {
+                                    targetObj.v = (_parseBigCount(targetObj.v, 0n) - 1n).toString();
+                                }
+                                if (activeId === targetCounterId && v > 0n) {
+                                    v = v - 1n;
+                                    _p(_formatBigCount(v));
                                     _w();
                                 }
                                 _x();
@@ -1996,8 +1930,7 @@
 
             f.onblur = () => {
                 f.contentEditable = 'false';
-                let r = f.textContent.replace(/[^\d]/g, '');
-                v = r === '' ? 0 : parseInt(r);
+                v = _parseBigCount(f.textContent, 0n);
                 _w(); _x(); _u()
             };
 
