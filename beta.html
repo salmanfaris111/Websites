@@ -52,11 +52,12 @@
             position: fixed;
             top: calc(1.5rem + env(safe-area-inset-top, 0px));
             left: 50%;
-            transform: translate(-50%, -10px);
+            transform: translate(-50%, -8px);
+            transform-origin: top center;
             font-size: 12px;
-            background: rgba(30, 30, 35, 0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(22, 22, 23, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             color: #e5e5e7;
             padding: 7px 18px;
             border-radius: 9999px;
@@ -66,9 +67,9 @@
             opacity: 0;
             z-index: 60;
             white-space: nowrap;
-            transition: opacity 0.25s cubic-bezier(0.2, 0, 0, 1),
-                        transform 0.25s cubic-bezier(0.2, 0, 0, 1);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+                        transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
             border: none;
             display: flex;
             align-items: center;
@@ -81,9 +82,9 @@
         }
 
         #_ap_status_.interactive:active {
-            transform: translate(-50%, 0) scale(0.92) !important;
-            opacity: 0.8;
-            transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), opacity 0.1s ease;
+            transform: translate(-50%, 0) scale(0.95) !important;
+            opacity: 0.85;
+            transition: transform 0.12s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.12s ease;
         }
 
         #_ap_status_.visible {
@@ -109,12 +110,12 @@
             display: block;
         }
 
-        /* Smooth Expanding Top Sheet (Anchored to Pop-Up Position, Compact & Scrollable) */
+        /* iPhone Dynamic Island Style Expanding Top Card */
         #autoplay-menu-overlay {
             position: fixed;
             top: calc(1.5rem + env(safe-area-inset-top, 0px));
             left: 50%;
-            transform: translate(-50%, -4px) scale(0.58, 0.24);
+            transform: translate(-50%, 0) scale(0.68, 0.2);
             transform-origin: top center;
             width: min(232px, calc(100vw - 48px));
             height: min(232px, 34vh);
@@ -126,13 +127,13 @@
             border: none;
             border-radius: 16px;
             padding: 12px 14px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            will-change: transform, opacity, border-radius;
-            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            will-change: transform, opacity;
+            transition: transform 0.44s cubic-bezier(0.32, 1.24, 0.42, 1),
+                        opacity 0.16s ease-out,
                         visibility 0.44s ease;
         }
 
@@ -173,22 +174,113 @@
             border-radius: 10px;
         }
 
-        /* Subtle dark scrollbar for desktop/scrollable viewports */
-        #autoplay-menu-overlay::-webkit-scrollbar {
-            width: 5px;
+        .apple-menu-item:active {
+            opacity: 0.7;
+            transform: scale(0.985);
         }
 
-        #autoplay-menu-overlay::-webkit-scrollbar-track {
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(6px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .menu-view-animate {
+            animation: fadeInView 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+        }
+
+        #_ap_status_.interactive {
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        #_ap_status_.interactive:active {
+            transform: translate(-50%, 0) scale(0.95) !important;
+            opacity: 0.85;
+            transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), opacity 0.12s ease;
+        }
+
+        #_ap_status_.visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* Subtle pill expansion as the sheet takes over */
+        #_ap_status_.morphing-out {
+            opacity: 0 !important;
+            transform: translate(-50%, 0) scale(0.98) !important;
+            transition: transform 0.18s ease-out,
+                        opacity 0.14s ease-out !important;
+        }
+
+        /* Subtle top-center hit zone when autoplay is active */
+        #top-center-autoplay-trigger {
+            position: fixed;
+            top: env(safe-area-inset-top, 0px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(220px, 60vw);
+            height: 64px;
+            z-index: 25;
+            display: none;
+            cursor: pointer;
             background: transparent;
         }
 
-        #autoplay-menu-overlay::-webkit-scrollbar-thumb {
+        #top-center-autoplay-trigger.active {
+            display: block;
+        }
+
+        /* Smooth Downward List Reveal (No Transform Morphing) */
+        #autoplay-menu-overlay {
+            position: fixed;
+            top: calc(1.5rem + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translate(-50%, -14px);
+            width: min(232px, calc(100vw - 48px));
+            height: min(232px, 34vh);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 55;
+            background-color: var(--apple-dark);
+            border: none;
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.24s ease-out,
+                        visibility 0.34s ease;
+        }
+
+        /* Dedicated scrollable list container so options never scroll through the Autoplay header */
+        #apple-autoplay-nav {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 2px;
+        }
+
+        /* Subtle dark scrollbar for desktop/scrollable viewports */
+        #apple-autoplay-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #apple-autoplay-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #apple-autoplay-nav::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.16);
             border-radius: 9999px;
         }
 
         #autoplay-menu-overlay.menu-open {
-            transform: translate(-50%, 0) scale(1, 1);
+            transform: translate(-50%, 0);
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
@@ -197,22 +289,30 @@
         .apple-menu-item {
             opacity: 1;
             color: #ffffff;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            border-radius: 12px;
+            border-radius: 10px;
+            background: transparent;
+            transition: none;
         }
 
+        .apple-menu-item:hover,
+        .apple-menu-item:focus,
+        .apple-menu-item:focus-visible,
         .apple-menu-item:active {
-            opacity: 0.7;
-            transform: scale(0.985);
+            opacity: 1;
+            color: #ffffff;
+            background: transparent;
+            transform: none;
+            outline: none;
+            box-shadow: none;
         }
 
-        @keyframes fadeInView {
-            from { opacity: 0; transform: translateY(4px); }
+        @keyframes slideDownList {
+            from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .menu-view-animate {
-            animation: fadeInView 0.25s ease-out forwards;
+            animation: slideDownList 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         /* Main Quote Fade-In & Centering */
@@ -492,7 +592,13 @@
                 _apStatus.classList.remove('interactive');
             }
 
-            _apStatus.classList.add('visible');
+            // Reset visible state first so "Autoplay Off" replays the exact same slide/fade entrance
+            _apStatus.classList.remove('visible');
+            void _apStatus.offsetWidth;
+
+            requestAnimationFrame(() => {
+                _apStatus.classList.add('visible');
+            });
 
             const displayTime = isInteractive ? 4000 : 2200;
             _statusTimer = setTimeout(() => {
@@ -513,9 +619,9 @@
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'apple-menu-item text-left text-base sm:text-lg font-semibold tracking-tight transition-colors px-2 py-1 flex items-center justify-between text-white cursor-pointer';
+                btn.className = 'apple-menu-item text-left text-base sm:text-lg font-semibold tracking-tight px-2 py-1 flex items-center justify-between text-white cursor-pointer';
                 const tickSvg = isActive
-                    ? `<svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`
+                    ? `<svg class="w-4 h-4 text-[#f5f5f7] shrink-0 ml-2" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 10.6L8.1 14.5L15.8 5.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`
                     : '';
                 btn.innerHTML = `
                     <span>${opt.label}</span>
@@ -532,7 +638,7 @@
         }
 
         /**
-         * Open the smooth expanding top autoplay sheet from the pop-up position.
+         * Open the autoplay menu with a clean downward slide-in list animation.
          */
         function _openAutoplayMenu() {
             if (!_autoplayOverlay) return;
@@ -540,31 +646,32 @@
             _syncTopCenterTrigger();
             _renderAutoplayOptions();
 
-            // Cancel any pending status toast and keep the pop-up pill suppressed
             if (_statusTimer) {
                 clearTimeout(_statusTimer);
                 _statusTimer = null;
             }
+
             if (_apStatus) {
-                _apStatus.style.transition = 'none';
-                _apStatus.style.opacity = '0';
                 _apStatus.classList.remove('visible', 'interactive');
-                void _apStatus.offsetWidth;
-                _apStatus.style.transition = '';
-                _apStatus.style.opacity = '';
             }
 
-            // Reset option list scroll position to top before expanding
+            // Reset option list scroll position to top and replay downward list entrance
             if (_autoplayNav) _autoplayNav.scrollTop = 0;
 
-            // Force reflow so transform + opacity expand smoothly from the top pill
+            const animatedList = _autoplayOverlay.querySelector('.menu-view-animate');
+            if (animatedList) {
+                animatedList.classList.remove('menu-view-animate');
+                void animatedList.offsetWidth;
+                animatedList.classList.add('menu-view-animate');
+            }
+
             void _autoplayOverlay.offsetWidth;
             _autoplayOverlay.classList.add('menu-open');
             _autoplayOverlay.setAttribute('aria-hidden', 'false');
         }
 
         /**
-         * Close the smooth autoplay menu overlay.
+         * Close the autoplay menu overlay.
          */
         function _closeAutoplayMenu() {
             if (!_autoplayOverlay) return;
@@ -600,28 +707,6 @@
 
         // Tapping the top-center side when autoplay is on opens the autoplay menu
         if (_topCenterTrigger) {
-            const _suppressPillBeforeMenuOpen = (e) => {
-                if (e.pointerType === 'mouse' && e.button !== 0) return;
-                e.stopPropagation();
-                if (_isAutoplayActive && !_isAutoplayMenuOpen) {
-                    if (_statusTimer) {
-                        clearTimeout(_statusTimer);
-                        _statusTimer = null;
-                    }
-                    if (_apStatus) {
-                        _apStatus.style.transition = 'none';
-                        _apStatus.style.opacity = '0';
-                        _apStatus.classList.remove('visible', 'interactive');
-                        void _apStatus.offsetWidth;
-                        _apStatus.style.transition = '';
-                        _apStatus.style.opacity = '';
-                    }
-                }
-            };
-
-            _topCenterTrigger.addEventListener('pointerdown', _suppressPillBeforeMenuOpen, { passive: true });
-            _topCenterTrigger.addEventListener('touchstart', _suppressPillBeforeMenuOpen, { passive: true });
-
             _topCenterTrigger.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (_isSwipe || _isLongPress) {
