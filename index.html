@@ -554,9 +554,6 @@
 
             _longPressTimer = setTimeout(() => {
                 _isLongPress = true;
-                if (navigator.vibrate) {
-                    try { navigator.vibrate(50); } catch(e){}
-                }
                 _toggleAutoplay();
             }, 550);
         }
