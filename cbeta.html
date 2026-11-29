@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-P37159WTH1');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Counter">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>COUNTER</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link id="manifest-link" rel="manifest">
+    <style>
+        :root {
+            --b: #000;
+            --t: #fff;
+            --s: #fff;
+            --m: rgba(28, 28, 30, 0.94);
+            --accent: #34c759
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        body,
+        html {
+            overscroll-behavior-y: contain;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: var(--b);
+            color: var(--t);
+            font-family: -apple-system, system-ui, sans-serif;
+            cursor: pointer;
+            user-select: none;
+            touch-action: none;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center
+        }
+
+        .a1 {
+            position: fixed;
+            top: 35px;
+            left: 25px;
+            font-size: .75rem;
+            letter-spacing: .15rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--s);
+            z-index: 101;
+            transition: opacity .4s;
+            padding: 10px;
+            margin: -10px;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .a1:active {
+            opacity: 0.65;
+        }
+
+        #counter-title-chevron {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: rotate(0deg);
+            flex-shrink: 0;
+        }
+
+        .a1.open #counter-title-chevron {
+            transform: rotate(180deg);
+        }
+
+        .counter-switcher {
+            position: fixed;
+            top: 72px;
+            left: 25px;
+            background: var(--m);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: none;
+            border-radius: 14px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 240px;
+            max-width: calc(100vw - 50px);
+            max-height: 62vh;
+            overflow-y: auto;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+            z-index: 200;
+            transform-origin: top left;
+            clip-path: inset(0 0 100% 0 round 14px);
+            opacity: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            visibility: hidden;
+            transition: clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease,
+                        visibility 0s linear 0.28s;
+        }
+
+        .counter-switcher.active {
+            clip-path: inset(0 0 0% 0 round 14px);
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            visibility: visible;
+            transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease,
+                        visibility 0s linear 0s;
+        }
+
+        .counter-swipe-wrap {
+            position: relative;
+            overflow: visible;
+            width: 100%;
+            min-height: 50px;
+            display: flex;
+            align-items: stretch;
+        }
+
+        .counter-row-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 14px 12px 18px;
+            background: rgb(28, 28, 30);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        .counter-row-content:active,
+        .counter-row-content.active-touch,
+        .counter-row-content.drag-hover {
+            background: rgba(255, 255, 255, 0.14);
+            transition: background 0.06s linear;
+        }
+
+        .counter-row-content.is-current .counter-row-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .counter-row-content.is-current .counter-row-name::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .counter-row-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.88rem;
+            color: var(--s);
+        }
+
+        .counter-row-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .counter-row-val {
+            font-size: 0.82rem;
+            opacity: 0.65;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .counter-footer-actions {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .counter-add-btn {
+            background: none;
+            border: none;
+            color: var(--s);
+            padding: 13px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            opacity: 0.88;
+            transition: background 0.12s;
+        }
+
+        .counter-add-btn:active,
+        .counter-add-btn.active-touch,
+        .counter-add-btn.drag-hover {
+            background: rgba(255, 255, 255, 0.14);
+            opacity: 1;
+            transition: background 0.06s linear, opacity 0.06s linear;
+        }
+
+        .a2 {
+            position: fixed;
+            top: 20px;
+            right: 25px;
+            display: flex;
+            z-index: 101;
+            transition: opacity .4s
+        }
+
+        .a2 button#menu-btn {
+            background: none;
+            border: none;
+            color: var(--s);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .a2 button#menu-btn:active {
+            opacity: 0.6;
+            transform: scale(0.96);
+        }
+
+        .menu-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--m);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: none;
+            border-radius: 14px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 185px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+            z-index: 200;
+            overflow: hidden;
+            transform-origin: top right;
+            clip-path: inset(0 0 100% 0 round 14px);
+            opacity: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            visibility: hidden;
+            transition: clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease,
+                        visibility 0s linear 0.28s;
+        }
+
+        .menu-dropdown.active {
+            clip-path: inset(0 0 0% 0 round 14px);
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            visibility: visible;
+            transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.2s ease,
+                        visibility 0s linear 0s;
+        }
+
+        .menu-item {
+            background: none;
+            border: none;
+            color: var(--s);
+            padding: 14px 20px;
+            font-size: 0.88rem;
+            font-weight: 400;
+            text-align: left;
+            width: 100%;
+            border-radius: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background 0.06s linear;
+            white-space: nowrap;
+        }
+
+        .menu-item:active,
+        .menu-item.active-touch,
+        .menu-item.drag-hover {
+            background: rgba(255, 255, 255, 0.14);
+            transition: background 0.06s linear;
+        }
+
+        .menu-item.danger {
+            color: #ff6961;
+        }
+
+        .a3 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            width: 100%;
+            max-width: 100vw;
+            padding: 76px 18px 92px 18px;
+            pointer-events: none;
+            position: relative;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .a4 {
+            position: absolute;
+            width: 80vw;
+            height: 80vw;
+            max-width: 400px;
+            max-height: 400px;
+            pointer-events: none;
+            display: none
+        }
+
+        .a4.active {
+            display: block
+        }
+
+        .a5 {
+            transform: rotate(-90deg)
+        }
+
+        .a6 {
+            transition: stroke-dashoffset .35s;
+            transform-origin: 50% 50%;
+            stroke: var(--accent);
+            opacity: .3
+        }
+
+        .a7 {
+            font-size: .7rem;
+            opacity: .5;
+            letter-spacing: .1rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+            z-index: 5;
+            flex-shrink: 0;
+        }
+
+        .a8 {
+            display: none
+        }
+
+        .a8.v {
+            display: inline-block
+        }
+
+        /* Expand across screen width and wrap gracefully for huge values like trillions+ */
+        .a9 {
+            font-size: 18vw;
+            line-height: 1.08;
+            text-align: center;
+            padding: 0 8px;
+            pointer-events: auto;
+            outline: none;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            font-variant-numeric: tabular-nums;
+            width: 100%;
+            max-width: 100%;
+            z-index: 5;
+            font-weight: 100;
+            transition: font-size 0.15s ease-out;
+        }
+
+        /* Allow text selection & cursor placement anywhere inside the counter while editing */
+        .a9.editing {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            touch-action: manipulation !important;
+            cursor: text !important;
+            caret-color: #ffffff;
+        }
+
+        .b1 {
+            font-size: 1rem;
+            letter-spacing: .05rem;
+            text-transform: uppercase;
+            font-weight: 400;
+            color: var(--s);
+            margin-top: 25px;
+            opacity: 0;
+            transition: opacity .8s ease-in-out;
+            z-index: 5;
+            flex-shrink: 0;
+        }
+
+        .b1.v {
+            opacity: 1
+        }
+
+        .b2 {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: .65rem;
+            letter-spacing: .01rem;
+            text-transform: lowercase;
+            color: var(--s);
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 20px;
+            flex-wrap: wrap;
+            font-weight: 400;
+            transition: opacity .4s;
+            z-index: 5
+        }
+
+        body.hide-hints .b2 {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .b2 span {
+            background: var(--m);
+            padding: 6px 10px;
+            border-radius: 4px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: none
+        }
+
+        .b3 {
+            background: var(--m);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0;
+            font-size: .78rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity .4s, top .4s;
+            pointer-events: none;
+            z-index: 3000;
+            color: var(--s);
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+            width: max-content;
+            max-width: 85vw;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6)
+        }
+
+        .b3.active {
+            pointer-events: auto;
+            opacity: 1;
+            top: 80px;
+        }
+
+        .b3 span {
+            display: flex;
+            align-items: center;
+            padding: 6px 14px;
+            white-space: nowrap
+        }
+
+        .undo-toast {
+            position: fixed;
+            bottom: 108px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #202124;
+            color: #e8eaed;
+            border: none;
+            border-radius: 6px;
+            padding: 13px 16px 14px 16px;
+            font-size: 0.875rem;
+            font-weight: 400;
+            letter-spacing: 0.014rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.4),
+                        0 6px 10px 0 rgba(0, 0, 0, 0.28),
+                        0 1px 18px 0 rgba(0, 0, 0, 0.24);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3005;
+            overflow: hidden;
+            transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                        bottom 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+            min-width: 280px;
+            max-width: calc(100vw - 32px);
+        }
+
+        body.hide-hints .undo-toast {
+            bottom: 28px;
+        }
+
+        .undo-toast.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        .undo-toast-text {
+            color: #e8eaed;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+
+        .undo-toast-btn {
+            background: transparent;
+            border: none;
+            color: #8ab4f8;
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.02rem;
+            text-transform: none;
+            padding: 6px 8px;
+            margin: -6px -4px -6px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s ease, opacity 0.12s ease;
+        }
+
+        .undo-toast-btn:active {
+            background: rgba(138, 180, 248, 0.14);
+        }
+
+        .undo-toast-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2.5px;
+            width: 100%;
+            background: #8ab4f8;
+            transform-origin: left center;
+            transform: scaleX(1);
+        }
+
+        #lock-overlay,
+        #goal-overlay {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85vw;
+            max-width: 340px;
+            height: 70px;
+            background: var(--m);
+            border-radius: 35px;
+            display: none;
+            align-items: center;
+            padding: 8px;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5)
+        }
+
+        #lock-overlay.active,
+        #goal-overlay.active {
+            display: flex
+        }
+
+        .slider-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .slider-text {
+            font-size: .85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: .6;
+            pointer-events: none;
+            font-weight: 500;
+            animation: p 2s infinite
+        }
+
+        #goal-overlay .slider-text {
+            font-size: .78rem;
+            letter-spacing: 1.5px;
+            padding-left: 36px;
+        }
+
+        @keyframes p {
+            0%, 100% { opacity: .3 }
+            50% { opacity: .8 }
+        }
+
+        .slider-handle {
+            position: absolute;
+            left: 0;
+            width: 54px;
+            height: 54px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            touch-action: none;
+            cursor: grab;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .4);
+            z-index: 2
+        }
+
+        .slider-handle:active {
+            cursor: grabbing;
+        }
+
+        body.locked .a2,
+        body.locked .b2,
+        body.locked .a1,
+        body.locked .b1,
+        body.locked .counter-switcher {
+            opacity: 0 !important;
+            pointer-events: none !important
+        }
+
+        body.f .b2,
+        body.f .a2,
+        body.f .b1,
+        body.f .a1,
+        body.f .counter-switcher {
+            opacity: 0 !important;
+            pointer-events: none !important
+        }
+
+        body.lockout-active .a1,
+        body.lockout-active .a2,
+        body.lockout-active .b2,
+        body.lockout-active #lock-overlay,
+        body.lockout-active #x6,
+        body.lockout-active .a7,
+        body.lockout-active #y1,
+        body.lockout-active .counter-switcher {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        body.lockout-active #x9 {
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return !1">
+    <div class="a1" id="x1">
+        <span id="counter-title-text">Counter</span>
+        <svg id="counter-title-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </div>
+    <div class="counter-switcher" id="counter-switcher"></div>
+    <div class="a2">
+        <button id="menu-btn" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="5" cy="12" r="1.8"></circle>
+                <circle cx="12" cy="12" r="1.8"></circle>
+                <circle cx="19" cy="12" r="1.8"></circle>
+            </svg>
+        </button>
+        <div class="menu-dropdown" id="menu-dropdown">
+            <button class="menu-item" id="new-counter-menu"><span>New Counter</span></button>
+            <button class="menu-item" id="rename-counter-menu" style="display:none;"><span>Rename Counter</span></button>
+            <button class="menu-item danger" id="delete-counter-menu" style="display:none;"><span>Delete Counter</span></button>
+            <button class="menu-item" id="goal-btn-menu"><span>Set Goal</span></button>
+            <button class="menu-item" id="hint-btn-menu"><span>Hide Bottom Hint</span></button>
+            <button class="menu-item" id="lock-btn-menu"><span>Lock Screen</span></button>
+            <button class="menu-item" id="install-btn-menu" style="display:none;"><span>Install App</span></button>
+        </div>
+    </div>
+    <div id="x3" class="b3">
+        <span id="x4">edit with keyboard • enter or close keyboard to finish</span>
+    </div>
+    <div id="undo-toast" class="undo-toast" role="status" aria-live="polite">
+        <span id="undo-toast-text" class="undo-toast-text"></span>
+        <button type="button" id="undo-toast-btn" class="undo-toast-btn">Undo</button>
+        <div id="undo-toast-bar" class="undo-toast-bar"></div>
+    </div>
+    <div class="a3">
+        <div id="x6" class="a4">
+            <svg class="a5" width="100%" height="100%" viewBox="0 0 100 100">
+                <circle class="a6" stroke-width="2" fill="transparent" r="48" cx="50" cy="50" style="stroke-dasharray: 301.593, 301.593;"></circle>
+            </svg>
+        </div>
+        <div class="a7">
+            <span id="x7" class="a8"></span>
+            <span id="x8" class="a8"></span>
+        </div>
+        <div id="x9" class="a9 editing" contenteditable="true" inputmode="numeric" style="font-size: 8vw;">65,556,665,959,295,959,595,929,929,292,959,595,922,952,915,656,655,666,666,666,622,232,882,259,558,856,708</div>
+        <div id="y1" class="b1">Tap anywhere to count</div>
+    </div>
+    <div class="b2">
+        <span>swipe up: edit</span>
+        <span>swipe left: reset</span>
+        <span>swipe down: minus one</span>
+        <span>swipe right: increment</span>
+        <span>hold: tap sound</span>
+    </div>
+    <div id="lock-overlay">
+        <div class="slider-track">
+            <span class="slider-text">Swipe to unlock</span>
+            <div class="slider-handle" id="slider-handle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    <div id="goal-overlay">
+        <div class="slider-track">
+            <span class="slider-text">Goal reached • Slide off</span>
+            <div class="slider-handle" id="goal-slider-handle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const d = document, w = window,
+                k = { c: '_n_c', s: '_m_s', t: '_n_step', g: '_n_goal', h: '_n_hide_hints', list: '_n_counters', active: '_n_active_counter' },
+                f = d.getElementById('x9'), h = d.getElementById('x3'), i = d.getElementById('y1'),
+                ht = d.getElementById('x4'), sd = d.getElementById('x7'), gd = d.getElementById('x8'),
+                undoToast = d.getElementById('undo-toast'), undoToastText = d.getElementById('undo-toast-text'),
+                undoToastBtn = d.getElementById('undo-toast-btn'), undoToastBar = d.getElementById('undo-toast-bar'),
+                pc = d.getElementById('x6'), rg = d.querySelector('.a6'),
+                titleBtn = d.getElementById('x1'), titleText = d.getElementById('counter-title-text'),
+                switcher = d.getElementById('counter-switcher'), newCounterMenu = d.getElementById('new-counter-menu'),
+                renameCounterMenu = d.getElementById('rename-counter-menu'), deleteCounterMenu = d.getElementById('delete-counter-menu'),
+                mb = d.getElementById('menu-btn'), md = d.getElementById('menu-dropdown'),
+                lbMenu = d.getElementById('lock-btn-menu'),
+                goalMenu = d.getElementById('goal-btn-menu'), hintMenu = d.getElementById('hint-btn-menu'),
+                installMenu = d.getElementById('install-btn-menu'),
+                lo = d.getElementById('lock-overlay'), sh = d.getElementById('slider-handle'),
+                go = d.getElementById('goal-overlay'), gsh = d.getElementById('goal-slider-handle');
+
+            const PERMANENT_ID = 'default';
+
+            f.contentEditable = 'false';
+
+            // Tracks whether the user is actively editing the counter value via keyboard
+            let isEditingNumber = false;
+            let keyboardWasOpenDuringEdit = false;
+            let editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+            let keyboardDismissDebounce = null;
+            let programFocusGuardUntil = 0;
+
+            // Safely parses non-negative integers (including trillions+ / big numbers)
+            function _parseBigCount(raw, fallback = 0n) {
+                if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
+                if (typeof raw === 'number') {
+                    if (!Number.isFinite(raw) || raw < 0) return fallback;
+                    return BigInt(Math.floor(raw));
+                }
+                if (typeof raw === 'string') {
+                    const cleaned = raw.replace(/[^\d]/g, '');
+                    if (!cleaned) return fallback;
+                    try {
+                        return BigInt(cleaned);
+                    } catch (err) {
+                        return fallback;
+                    }
+                }
+                return fallback;
+            }
+
+            // Formats a BigInt counter with comma separators without losing precision past 2^53
+            function _formatBigCount(val) {
+                const bigVal = _parseBigCount(val, 0n);
+                const str = bigVal.toString();
+                return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+
+            // Immediately cancels any ongoing or queued speech synthesis
+            function _stopSpeech() {
+                if ('speechSynthesis' in w) {
+                    try {
+                        w.speechSynthesis.cancel();
+                    } catch (err) {}
+                }
+            }
+
+            function _loadCounters() {
+                const fallbackDefault = {
+                    id: PERMANENT_ID,
+                    name: 'Counter',
+                    permanent: true,
+                    v: _parseBigCount(localStorage.getItem(k.c), 0n).toString(),
+                    st: Math.max(1, parseInt(localStorage.getItem(k.t), 10) || 1),
+                    gl: _parseBigCount(localStorage.getItem(k.g), 0n).toString()
+                };
+
+                try {
+                    const raw = localStorage.getItem(k.list);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            const mapped = parsed.map((item, idx) => {
+                                const isDefault = item.id === PERMANENT_ID || item.permanent === true;
+                                return {
+                                    id: isDefault ? PERMANENT_ID : (item.id || ('c_' + idx + '_' + Date.now())),
+                                    name: isDefault ? 'Counter' : ((item.name && String(item.name).trim()) || ('Counter ' + (idx + 1))),
+                                    permanent: isDefault,
+                                    v: _parseBigCount(item.v, 0n).toString(),
+                                    st: Math.max(1, parseInt(item.st, 10) || 1),
+                                    gl: _parseBigCount(item.gl, 0n).toString()
+                                };
+                            });
+                            if (!mapped.some(c => c.id === PERMANENT_ID)) {
+                                mapped.unshift(fallbackDefault);
+                            }
+                            return mapped;
+                        }
+                    }
+                } catch (err) {}
+
+                return [fallbackDefault];
+            }
+
+            let counters = _loadCounters();
+            let activeId = localStorage.getItem(k.active);
+            if (!counters.some(c => c.id === activeId)) {
+                activeId = counters[0].id;
+            }
+
+            function _getActiveCounter() {
+                return counters.find(c => c.id === activeId) || counters[0];
+            }
+
+            let currentCounter = _getActiveCounter(),
+                v = _parseBigCount(currentCounter.v, 0n),
+                st = Math.max(1, parseInt(currentCounter.st, 10) || 1),
+                gl = _parseBigCount(currentCounter.gl, 0n),
+                sn = localStorage.getItem(k.s) !== 'false',
+                hh = localStorage.getItem(k.h) === 'true',
+                wakeLock = null, deferredInstallPrompt = null,
+                nx = 0, ny = 0, pt = null, qf = 0, rt = null, stt = null, lk = false, isLockout = false,
+                suppressBodyTapUntil = 0, undoTimer = null, pendingUndoAction = null;
+
+            // Chrome-like press-and-drag-down state for the top-left counter button
+            let titleTouchTracking = false,
+                titleTouchStartY = 0,
+                titleDraggedDown = false,
+                hoveredDragTarget = null,
+                dragHoverRaf = null,
+                pendingDragPoint = null,
+                suppressTitleClickUntil = 0;
+
+            // Chrome-like press-and-drag-down state for the top-right 3-dot menu button
+            let menuTouchTracking = false,
+                menuTouchStartY = 0,
+                menuDraggedDown = false,
+                menuWasOpenOnTouchStart = false,
+                suppressMenuClickUntil = 0;
+
+            const rd = rg.r.baseVal.value,
+                cr = rd * 2 * Math.PI;
+
+            rg.style.strokeDasharray = `${cr} ${cr}`;
+
+            // Counts how many characters exist before a given DOM node/offset inside `f`
+            function _getCaretCharIndex(container, targetNode, targetOffset) {
+                let count = 0;
+                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+                let node = walker.nextNode();
+                while (node) {
+                    if (node === targetNode) {
+                        return count + Math.min(targetOffset, node.textContent.length);
+                    }
+                    count += node.textContent.length;
+                    node = walker.nextNode();
+                }
+                return count;
+            }
+
+            // Restores caret position by character index inside `f`
+            function _setCaretByCharIndex(container, charIndex) {
+                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+                let node = walker.nextNode();
+                let remaining = Math.max(0, charIndex);
+
+                while (node) {
+                    const len = node.textContent.length;
+                    if (remaining <= len) {
+                        const range = d.createRange();
+                        range.setStart(node, remaining);
+                        range.collapse(true);
+                        const sel = w.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                        return;
+                    }
+                    remaining -= len;
+                    node = walker.nextNode();
+                }
+
+                // Fallback to end of container
+                const range = d.createRange();
+                range.selectNodeContents(container);
+                range.collapse(false);
+                const sel = w.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+
+            // Formats raw digits with commas while preserving cursor position during live editing
+            function _formatEditableDigitsInPlace(keepCaret = true) {
+                if (!isEditingNumber) return;
+
+                let caretDigitPos = null;
+                if (keepCaret) {
+                    const sel = w.getSelection();
+                    if (sel && sel.rangeCount > 0) {
+                        const range = sel.getRangeAt(0);
+                        const prefixChars = _getCaretCharIndex(f, range.startContainer, range.startOffset);
+                        const fullText = f.textContent || '';
+                        const beforeCaret = fullText.slice(0, prefixChars);
+                        caretDigitPos = beforeCaret.replace(/[^\d]/g, '').length;
+                    }
+                }
+
+                const rawDigits = (f.textContent || '').replace(/[^\d]/g, '');
+                let normalizedDigits = rawDigits;
+                if (rawDigits.length > 1) {
+                    normalizedDigits = rawDigits.replace(/^0+/, '');
+                    if (normalizedDigits === '') normalizedDigits = '0';
+                }
+
+                const formatted = normalizedDigits
+                    ? normalizedDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+                    : '';
+
+                _updateNumberSize(formatted || '0');
+
+                if (f.textContent !== formatted) {
+                    f.textContent = formatted;
+                }
+
+                if (keepCaret && caretDigitPos !== null) {
+                    let digitsSeen = 0;
+                    let targetFormattedIndex = formatted.length;
+                    for (let idx = 0; idx < formatted.length; idx++) {
+                        if (/\d/.test(formatted[idx])) {
+                            if (digitsSeen === caretDigitPos) {
+                                targetFormattedIndex = idx;
+                                break;
+                            }
+                            digitsSeen++;
+                        }
+                    }
+                    _setCaretByCharIndex(f, targetFormattedIndex);
+                }
+            }
+
+            // Enters edit mode on swipe up and opens the virtual keyboard
+            function _enterEditMode() {
+                if (isEditingNumber) return;
+                _stopSpeech();
+                isEditingNumber = true;
+                keyboardWasOpenDuringEdit = false;
+                editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                if (keyboardDismissDebounce) {
+                    clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = null;
+                }
+
+                f.contentEditable = 'true';
+                f.classList.add('editing');
+                const formatted = _formatBigCount(v);
+                f.textContent = formatted;
+                _updateNumberSize(formatted);
+
+                programFocusGuardUntil = Date.now() + 350;
+                f.focus({ preventScroll: false });
+
+                const r = d.createRange();
+                const s = w.getSelection();
+                r.selectNodeContents(f);
+                r.collapse(false);
+                s.removeAllRanges();
+                s.addRange(r);
+            }
+
+            // Commits the edited value and exits edit mode
+            function _commitAndExitEditMode(showToast = true) {
+                if (!isEditingNumber) return;
+                if (keyboardDismissDebounce) {
+                    clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = null;
+                }
+                isEditingNumber = false;
+                keyboardWasOpenDuringEdit = false;
+                f.classList.remove('editing');
+                f.contentEditable = 'false';
+
+                const parsed = _parseBigCount(f.textContent || '', 0n);
+                const changed = parsed !== v;
+                v = parsed;
+                if (v === 0n) {
+                    _stopSpeech();
+                }
+
+                const sel = w.getSelection();
+                if (sel) sel.removeAllRanges();
+                if (d.activeElement === f && typeof f.blur === 'function') {
+                    f.blur();
+                }
+
+                _w();
+                _x();
+                _u();
+
+                if (showToast && changed) {
+                    _z(`set to ${_formatBigCount(v)}`, 1800);
+                }
+            }
+
+            // Keeps focus on `f` when the user taps on the screen or tries to blur away while editing,
+            // so only keyboard actions (Enter/Done or hiding the keyboard) close edit mode.
+            function _reassertEditFocus() {
+                if (!isEditingNumber) return;
+                programFocusGuardUntil = Date.now() + 250;
+                if (f.contentEditable !== 'true') {
+                    f.contentEditable = 'true';
+                }
+                if (!f.classList.contains('editing')) {
+                    f.classList.add('editing');
+                }
+                if (d.activeElement !== f) {
+                    f.focus({ preventScroll: true });
+                }
+            }
+
+            // Monitors visualViewport height changes to detect when the on-screen keyboard opens and then closes
+            function _handleViewportResizeForEdit() {
+                if (!isEditingNumber) {
+                    editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                    return;
+                }
+
+                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                const heightDrop = editBaselineHeight - currentHeight;
+
+                if (heightDrop > 110) {
+                    keyboardWasOpenDuringEdit = true;
+                    if (keyboardDismissDebounce) {
+                        clearTimeout(keyboardDismissDebounce);
+                        keyboardDismissDebounce = null;
+                    }
+                    return;
+                }
+
+                if (keyboardWasOpenDuringEdit && heightDrop <= 60) {
+                    if (keyboardDismissDebounce) clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = setTimeout(() => {
+                        keyboardDismissDebounce = null;
+                        if (isEditingNumber) {
+                            _commitAndExitEditMode(true);
+                        }
+                    }, 90);
+                }
+            }
+
+            if (w.visualViewport) {
+                w.visualViewport.addEventListener('resize', _handleViewportResizeForEdit);
+            }
+            w.addEventListener('resize', _handleViewportResizeForEdit);
+
+            function _dismissMobileKeyboard() {
+                try {
+                    if (d.activeElement && typeof d.activeElement.blur === 'function') {
+                        d.activeElement.blur();
+                    }
+                    const tmp = d.createElement('input');
+                    tmp.type = 'text';
+                    tmp.setAttribute('inputmode', 'none');
+                    tmp.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;';
+                    d.body.appendChild(tmp);
+                    tmp.focus({ preventScroll: true });
+                    setTimeout(() => {
+                        tmp.blur();
+                        if (tmp.parentNode) tmp.parentNode.removeChild(tmp);
+                        w.focus();
+                    }, 30);
+                } catch (err) {}
+            }
+
+            async function _requestWakeLock() {
+                if (!('wakeLock' in navigator)) return;
+                try {
+                    if (!wakeLock) {
+                        wakeLock = await navigator.wakeLock.request('screen');
+                        wakeLock.addEventListener('release', () => {
+                            wakeLock = null;
+                        });
+                    }
+                } catch (err) {}
+            }
+
+            d.addEventListener('visibilitychange', () => {
+                if (d.visibilityState === 'visible') {
+                    _requestWakeLock();
+                } else {
+                    _stopSpeech();
+                }
+            });
+
+            _requestWakeLock();
+
+            try {
+                const manifest = {
+                    name: 'Counter',
+                    short_name: 'Counter',
+                    description: 'Minimalist gesture tap counter',
+                    start_url: location.href,
+                    display: 'standalone',
+                    background_color: '#000000',
+                    theme_color: '#000000',
+                    orientation: 'portrait',
+                    icons: [
+                        { src: new URL('favicon.png', location.href).href, sizes: '192x192', type: 'image/png' },
+                        { src: new URL('favicon.png', location.href).href, sizes: '512x512', type: 'image/png' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = d.getElementById('manifest-link');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {}
+
+            w.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                installMenu.style.display = 'flex';
+            });
+
+            w.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                installMenu.style.display = 'none';
+            });
+
+            installMenu.onclick = async e => {
+                e.stopPropagation();
+                md.classList.remove('active');
+                if (deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        deferredInstallPrompt = null;
+                        installMenu.style.display = 'none';
+                    }
+                }
+            };
+
+            function _applyHintState() {
+                if (hh) {
+                    d.body.classList.add('hide-hints');
+                    hintMenu.querySelector('span').textContent = 'Show Bottom Hint';
+                } else {
+                    d.body.classList.remove('hide-hints');
+                    hintMenu.querySelector('span').textContent = 'Hide Bottom Hint';
+                }
+            }
+            _applyHintState();
+
+            function _u() {
+                if (stt) clearTimeout(stt);
+                i.classList.remove('v');
+                stt = setTimeout(() => { if(!isLockout && !isEditingNumber) i.classList.add('v') }, 5e3)
+            }
+
+            function _p(textToSpeak) {
+                if (sn) {
+                    _stopSpeech();
+                    return;
+                }
+                if ('speechSynthesis' in w) {
+                    _stopSpeech();
+
+                    const utterance = new SpeechSynthesisUtterance(textToSpeak.toString());
+                    utterance.rate = 1.15;
+                    utterance.pitch = 1.0;
+                    utterance.volume = 1.0;
+
+                    w.speechSynthesis.speak(utterance);
+                }
+            }
+
+            // Computes a smooth progress ratio for progress ring even when numbers exceed Number.MAX_SAFE_INTEGER
+            function _computeGoalRatio(currentBig, goalBig) {
+                if (goalBig <= 0n) return 0;
+                if (currentBig >= goalBig) return 1;
+                const scale = 1000000n;
+                const scaled = (currentBig * scale) / goalBig;
+                return Math.min(1, Number(scaled) / Number(scale));
+            }
+
+            function _up() {
+                if (gl > 0n) {
+                    pc.classList.add('active');
+                    const ratio = _computeGoalRatio(v, gl);
+                    const o = cr - ratio * cr;
+                    rg.style.strokeDashoffset = o;
+                    rg.style.opacity = v >= gl ? 1 : .3;
+                    rg.style.stroke = v >= gl ? 'var(--accent)' : '#fff'
+                } else pc.classList.remove('active')
+            }
+
+            // Scales font size based on digit count so big numbers stay legible while wrapping across lines
+            function _updateNumberSize(formattedText) {
+                const len = formattedText.length;
+                if (len <= 4) {
+                    f.style.fontSize = '18vw';
+                } else if (len <= 8) {
+                    f.style.fontSize = '15vw';
+                } else if (len <= 13) {
+                    f.style.fontSize = '12vw';
+                } else if (len <= 20) {
+                    f.style.fontSize = '9.5vw';
+                } else {
+                    f.style.fontSize = '8vw';
+                }
+            }
+
+            function _w() {
+                currentCounter = _getActiveCounter();
+                currentCounter.v = v.toString();
+                currentCounter.st = st;
+                currentCounter.gl = gl.toString();
+
+                const isCustomCounter = !(currentCounter.permanent || currentCounter.id === PERMANENT_ID);
+                renameCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
+                deleteCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
+
+                titleText.textContent = currentCounter.name;
+                if (!isEditingNumber) {
+                    const formatted = _formatBigCount(v);
+                    f.textContent = formatted;
+                    _updateNumberSize(formatted);
+                }
+
+                if (st > 1) {
+                    sd.textContent = 'Increment: ' + st.toLocaleString('en-US');
+                    sd.classList.add('v')
+                } else sd.classList.remove('v');
+
+                if (gl > 0n) {
+                    gd.textContent = 'Goal: ' + _formatBigCount(gl);
+                    gd.classList.add('v')
+                } else gd.classList.remove('v');
+                _up();
+                if (switcher.classList.contains('active') && !titleTouchTracking) {
+                    _renderCounterSwitcher();
+                }
+            }
+
+            function _x() {
+                currentCounter = _getActiveCounter();
+                currentCounter.v = v.toString();
+                currentCounter.st = st;
+                currentCounter.gl = gl.toString();
+
+                localStorage.setItem(k.list, JSON.stringify(counters));
+                localStorage.setItem(k.active, activeId);
+                localStorage.setItem(k.c, v.toString());
+                localStorage.setItem(k.s, sn);
+                localStorage.setItem(k.t, st);
+                localStorage.setItem(k.g, gl.toString());
+                localStorage.setItem(k.h, hh);
+            }
+
+            function _z(m, du) {
+                if (rt) clearTimeout(rt);
+                ht.textContent = m;
+                h.classList.add('active');
+                rt = setTimeout(() => {
+                    h.classList.remove('active');
+                    rt = null
+                }, du)
+            }
+
+            function _hideUndoToast() {
+                if (undoTimer) {
+                    clearTimeout(undoTimer);
+                    undoTimer = null;
+                }
+                pendingUndoAction = null;
+                undoToast.classList.remove('active');
+            }
+
+            function _showUndoToast(message, onUndo, durationMs = 5500) {
+                if (undoTimer) {
+                    clearTimeout(undoTimer);
+                    undoTimer = null;
+                }
+                pendingUndoAction = onUndo;
+                undoToastText.textContent = message;
+                undoToastBar.style.transition = 'none';
+                undoToastBar.style.transform = 'scaleX(1)';
+                undoToast.classList.add('active');
+                void undoToastBar.offsetWidth;
+                undoToastBar.style.transition = `transform ${durationMs}ms linear`;
+                undoToastBar.style.transform = 'scaleX(0)';
+                undoTimer = setTimeout(() => {
+                    _hideUndoToast();
+                }, durationMs);
+            }
+
+            undoToastBtn.addEventListener('touchstart', e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+            }, { passive: true });
+
+            undoToastBtn.addEventListener('touchend', e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+            }, { passive: true });
+
+            undoToastBtn.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+                const fn = pendingUndoAction;
+                _hideUndoToast();
+                if (typeof fn === 'function') {
+                    fn();
+                }
+            };
+
+            function _triggerGoalLockout() {
+                if (rt) {
+                    clearTimeout(rt);
+                    rt = null;
+                }
+                h.classList.remove('active');
+                isLockout = true;
+                d.body.classList.add('lockout-active');
+                gsh.style.transition = '';
+                gsh.style.transform = 'translateX(0)';
+                go.classList.add('active');
+            }
+
+            function _incrementCounter() {
+                const p = v;
+                v += BigInt(st);
+                if (gl > 0n && p < gl && v >= gl) {
+                    _p(`${_formatBigCount(v)}. Goal reached`);
+                    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+                    _triggerGoalLockout();
+                } else {
+                    _p(_formatBigCount(v));
+                }
+                _w();
+                _x();
+            }
+
+            // Syncs the title button's visual open state with #counter-switcher visibility
+            function _syncSwitcherOpenState() {
+                const isOpen = switcher.classList.contains('active');
+                titleBtn.classList.toggle('open', isOpen);
+            }
+
+            // Clears active drag-hover highlight across counter switcher and menu items
+            function _clearDragHover() {
+                if (dragHoverRaf) {
+                    cancelAnimationFrame(dragHoverRaf);
+                    dragHoverRaf = null;
+                }
+                pendingDragPoint = null;
+                if (hoveredDragTarget) {
+                    hoveredDragTarget.classList.remove('drag-hover');
+                    hoveredDragTarget = null;
+                }
+                d.querySelectorAll('.drag-hover').forEach(el => el.classList.remove('drag-hover'));
+            }
+
+            // Resolves the menu or counter item under (clientX, clientY) with generous horizontal bounds
+            function _findDragTargetAtPoint(clientX, clientY) {
+                const isSwitcherOpen = switcher.classList.contains('active');
+                const isMenuOpen = md.classList.contains('active');
+                const candidates = [];
+
+                if (isSwitcherOpen) {
+                    switcher.querySelectorAll('.counter-row-content, .counter-add-btn').forEach(el => candidates.push(el));
+                }
+                if (isMenuOpen) {
+                    md.querySelectorAll('.menu-item').forEach(el => candidates.push(el));
+                }
+
+                for (let idx = 0; idx < candidates.length; idx++) {
+                    const el = candidates[idx];
+                    const rect = el.getBoundingClientRect();
+                    if (clientY >= rect.top - 2 && clientY <= rect.bottom + 2 &&
+                        clientX >= rect.left - 36 && clientX <= rect.right + 36) {
+                        return el;
+                    }
+                }
+                return null;
+            }
+
+            function _applyDragHoverNow(clientX, clientY) {
+                const nextTarget = _findDragTargetAtPoint(clientX, clientY);
+                if (nextTarget !== hoveredDragTarget) {
+                    if (hoveredDragTarget) {
+                        hoveredDragTarget.classList.remove('drag-hover');
+                    }
+                    hoveredDragTarget = nextTarget;
+                    if (hoveredDragTarget) {
+                        hoveredDragTarget.classList.add('drag-hover');
+                    }
+                }
+            }
+
+            function _updateDragHoverAtPoint(clientX, clientY) {
+                pendingDragPoint = { x: clientX, y: clientY };
+                if (dragHoverRaf) return;
+                dragHoverRaf = requestAnimationFrame(() => {
+                    dragHoverRaf = null;
+                    if (pendingDragPoint) {
+                        _applyDragHoverNow(pendingDragPoint.x, pendingDragPoint.y);
+                    }
+                });
+            }
+
+            function _closeOpenSwipeRows() {}
+
+            function _switchToCounter(id) {
+                const found = counters.find(c => c.id === id);
+                if (!found) return;
+                _stopSpeech();
+                activeId = found.id;
+                currentCounter = found;
+                v = _parseBigCount(found.v, 0n);
+                st = Math.max(1, parseInt(found.st, 10) || 1);
+                gl = _parseBigCount(found.gl, 0n);
+                _w();
+                _x();
+            }
+
+            function _createCounter() {
+                if (d.activeElement && typeof d.activeElement.blur === 'function') {
+                    d.activeElement.blur();
+                }
+                setTimeout(() => {
+                    const rawName = prompt('New counter name:', `Counter ${counters.length + 1}`);
+                    _dismissMobileKeyboard();
+                    setTimeout(_dismissMobileKeyboard, 150);
+                    setTimeout(_dismissMobileKeyboard, 350);
+                    if (rawName === null) return;
+                    const cleanName = String(rawName).trim() || `Counter ${counters.length + 1}`;
+                    const newItem = {
+                        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        name: cleanName,
+                        permanent: false,
+                        v: '0',
+                        st: 1,
+                        gl: '0'
+                    };
+                    counters.push(newItem);
+                    _switchToCounter(newItem.id);
+                    switcher.classList.remove('active');
+                    _syncSwitcherOpenState();
+                    _z(`switched to ${cleanName}`, 2000);
+                }, 60);
+            }
+
+            function _renameCounter(id) {
+                const target = counters.find(c => c.id === id);
+                if (!target || target.permanent || target.id === PERMANENT_ID) return;
+                if (d.activeElement && typeof d.activeElement.blur === 'function') {
+                    d.activeElement.blur();
+                }
+                setTimeout(() => {
+                    const rawName = prompt('Rename counter:', target.name);
+                    _dismissMobileKeyboard();
+                    setTimeout(_dismissMobileKeyboard, 150);
+                    setTimeout(_dismissMobileKeyboard, 350);
+                    if (rawName === null) return;
+                    const cleanName = String(rawName).trim();
+                    if (!cleanName) return;
+                    target.name = cleanName;
+                    _w();
+                    _x();
+                    _z(`renamed to ${cleanName}`, 2000);
+                }, 60);
+            }
+
+            function _deleteCounter(id) {
+                const targetIndex = counters.findIndex(c => c.id === id);
+                if (targetIndex === -1) return;
+                const target = counters[targetIndex];
+                if (!target || target.permanent || target.id === PERMANENT_ID) return;
+
+                if (d.activeElement && typeof d.activeElement.blur === 'function') {
+                    d.activeElement.blur();
+                }
+
+                setTimeout(() => {
+                    const confirmed = w.confirm(`Delete "${target.name}"?`);
+                    if (!confirmed) return;
+
+                    _stopSpeech();
+                    const deletedSnapshot = { ...target };
+                    const deletedIndex = targetIndex;
+                    const previousActiveId = activeId;
+
+                    counters = counters.filter(c => c.id !== id);
+                    if (activeId === id) {
+                        _switchToCounter(PERMANENT_ID);
+                    } else {
+                        _x();
+                    }
+                    if (switcher.classList.contains('active')) {
+                        _renderCounterSwitcher();
+                    }
+
+                    _showUndoToast(`Deleted "${deletedSnapshot.name}"`, () => {
+                        if (!counters.some(c => c.id === deletedSnapshot.id)) {
+                            const insertAt = Math.min(Math.max(1, deletedIndex), counters.length);
+                            counters.splice(insertAt, 0, deletedSnapshot);
+                        }
+                        _switchToCounter(previousActiveId === deletedSnapshot.id ? deletedSnapshot.id : activeId);
+                        if (switcher.classList.contains('active')) {
+                            _renderCounterSwitcher();
+                        }
+                        _z(`restored ${deletedSnapshot.name}`, 2000);
+                    }, 5500);
+                }, 40);
+            }
+
+            function _renderCounterSwitcher() {
+                switcher.innerHTML = '';
+                counters.forEach(item => {
+                    const wrap = d.createElement('div');
+                    wrap.className = 'counter-swipe-wrap';
+                    wrap.dataset.counterId = item.id;
+
+                    const row = d.createElement('div');
+                    row.className = 'counter-row-content' + (item.id === activeId ? ' is-current' : '');
+                    row.dataset.counterId = item.id;
+
+                    const nameSpan = d.createElement('span');
+                    nameSpan.className = 'counter-row-name';
+                    nameSpan.textContent = item.name;
+                    row.appendChild(nameSpan);
+
+                    const metaSpan = d.createElement('span');
+                    metaSpan.className = 'counter-row-meta';
+
+                    const valSpan = d.createElement('span');
+                    valSpan.className = 'counter-row-val';
+                    valSpan.textContent = _formatBigCount(_parseBigCount(item.v, 0n));
+                    metaSpan.appendChild(valSpan);
+
+                    row.appendChild(metaSpan);
+
+                    row.addEventListener('touchstart', e => {
+                        e.stopPropagation();
+                        row.classList.add('active-touch');
+                    }, { passive: true });
+
+                    row.addEventListener('touchend', () => {
+                        suppressBodyTapUntil = Date.now() + 300;
+                        row.classList.remove('active-touch');
+                    }, { passive: true });
+
+                    row.addEventListener('touchcancel', () => {
+                        row.classList.remove('active-touch');
+                    }, { passive: true });
+
+                    row.onclick = e => {
+                        e.stopPropagation();
+                        suppressBodyTapUntil = Date.now() + 300;
+                        _switchToCounter(item.id);
+                        switcher.classList.remove('active');
+                        _syncSwitcherOpenState();
+                        _z(`switched to ${item.name}`, 1600);
+                    };
+
+                    wrap.appendChild(row);
+                    switcher.appendChild(wrap);
+                });
+
+                const footer = d.createElement('div');
+                footer.className = 'counter-footer-actions';
+
+                const addBtn = d.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'counter-add-btn';
+                addBtn.dataset.action = 'new-counter';
+                addBtn.textContent = '+ New Counter';
+                addBtn.addEventListener('touchstart', () => addBtn.classList.add('active-touch'), { passive: true });
+                addBtn.addEventListener('touchend', () => {
+                    suppressBodyTapUntil = Date.now() + 300;
+                    addBtn.classList.remove('active-touch');
+                }, { passive: true });
+                addBtn.addEventListener('touchcancel', () => addBtn.classList.remove('active-touch'), { passive: true });
+                addBtn.onclick = e => {
+                    e.stopPropagation();
+                    _createCounter();
+                };
+                footer.appendChild(addBtn);
+
+                switcher.appendChild(footer);
+            }
+
+            let switcherWasOpenOnTouchStart = false;
+
+            titleBtn.addEventListener('touchstart', e => {
+                if (lk || isLockout) return;
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+                md.classList.remove('active');
+                _closeOpenSwipeRows(null);
+
+                titleTouchTracking = true;
+                titleTouchStartY = e.touches[0].clientY;
+                titleDraggedDown = false;
+                switcherWasOpenOnTouchStart = switcher.classList.contains('active');
+                _clearDragHover();
+
+                if (!switcherWasOpenOnTouchStart) {
+                    _renderCounterSwitcher();
+                    switcher.classList.add('active');
+                    _syncSwitcherOpenState();
+                }
+            }, { passive: true });
+
+            titleBtn.addEventListener('touchmove', e => {
+                if (!titleTouchTracking) return;
+                e.stopPropagation();
+                const touch = e.touches[0];
+                if (touch.clientY - titleTouchStartY > 12) {
+                    titleDraggedDown = true;
+                }
+                if (titleDraggedDown && switcher.classList.contains('active')) {
+                    _updateDragHoverAtPoint(touch.clientX, touch.clientY);
+                }
+            }, { passive: true });
+
+            titleBtn.addEventListener('touchend', e => {
+                if (!titleTouchTracking) return;
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+                suppressTitleClickUntil = Date.now() + 400;
+
+                const changedTouch = e.changedTouches && e.changedTouches[0];
+                if (changedTouch && titleDraggedDown && switcher.classList.contains('active')) {
+                    _applyDragHoverNow(changedTouch.clientX, changedTouch.clientY);
+                    const chosen = hoveredDragTarget;
+                    _clearDragHover();
+                    titleTouchTracking = false;
+                    titleDraggedDown = false;
+                    switcherWasOpenOnTouchStart = false;
+
+                    if (chosen) {
+                        if (chosen.dataset.action === 'new-counter') {
+                            switcher.classList.remove('active');
+                            _syncSwitcherOpenState();
+                            _createCounter();
+                        } else if (chosen.dataset.counterId) {
+                            const target = counters.find(c => c.id === chosen.dataset.counterId);
+                            _switchToCounter(chosen.dataset.counterId);
+                            switcher.classList.remove('active');
+                            _syncSwitcherOpenState();
+                            if (target) _z(`switched to ${target.name}`, 1600);
+                        }
+                        return;
+                    }
+                }
+
+                if (!titleDraggedDown && switcherWasOpenOnTouchStart) {
+                    switcher.classList.remove('active');
+                    _syncSwitcherOpenState();
+                }
+
+                _clearDragHover();
+                titleTouchTracking = false;
+                titleDraggedDown = false;
+                switcherWasOpenOnTouchStart = false;
+            });
+
+            titleBtn.addEventListener('touchcancel', () => {
+                _clearDragHover();
+                titleTouchTracking = false;
+                titleDraggedDown = false;
+                switcherWasOpenOnTouchStart = false;
+                _syncSwitcherOpenState();
+            }, { passive: true });
+
+            titleBtn.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                if (Date.now() < suppressTitleClickUntil) return;
+                md.classList.remove('active');
+                _closeOpenSwipeRows(null);
+                if (switcher.classList.contains('active')) {
+                    switcher.classList.remove('active');
+                    _syncSwitcherOpenState();
+                    return;
+                }
+                _renderCounterSwitcher();
+                switcher.classList.add('active');
+                _syncSwitcherOpenState();
+            };
+
+            mb.addEventListener('touchstart', e => {
+                if (lk || isLockout) return;
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                _closeOpenSwipeRows(null);
+
+                menuTouchTracking = true;
+                menuTouchStartY = e.touches[0].clientY;
+                menuDraggedDown = false;
+                menuWasOpenOnTouchStart = md.classList.contains('active');
+                _clearDragHover();
+
+                if (!menuWasOpenOnTouchStart) {
+                    md.classList.add('active');
+                }
+            }, { passive: true });
+
+            mb.addEventListener('touchmove', e => {
+                if (!menuTouchTracking) return;
+                e.stopPropagation();
+                const touch = e.touches[0];
+                if (touch.clientY - menuTouchStartY > 12) {
+                    menuDraggedDown = true;
+                }
+                if (menuDraggedDown && md.classList.contains('active')) {
+                    _updateDragHoverAtPoint(touch.clientX, touch.clientY);
+                }
+            }, { passive: true });
+
+            mb.addEventListener('touchend', e => {
+                if (!menuTouchTracking) return;
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 400;
+                suppressMenuClickUntil = Date.now() + 400;
+
+                const changedTouch = e.changedTouches && e.changedTouches[0];
+                if (changedTouch && menuDraggedDown && md.classList.contains('active')) {
+                    _applyDragHoverNow(changedTouch.clientX, changedTouch.clientY);
+                    const chosen = hoveredDragTarget;
+                    _clearDragHover();
+                    menuTouchTracking = false;
+                    menuDraggedDown = false;
+                    menuWasOpenOnTouchStart = false;
+
+                    if (chosen && md.contains(chosen)) {
+                        chosen.click();
+                        return;
+                    }
+                }
+
+                if (!menuDraggedDown && menuWasOpenOnTouchStart) {
+                    md.classList.remove('active');
+                }
+
+                _clearDragHover();
+                menuTouchTracking = false;
+                menuDraggedDown = false;
+                menuWasOpenOnTouchStart = false;
+            });
+
+            mb.addEventListener('touchcancel', () => {
+                _clearDragHover();
+                menuTouchTracking = false;
+                menuDraggedDown = false;
+                menuWasOpenOnTouchStart = false;
+            }, { passive: true });
+
+            newCounterMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                _createCounter();
+            };
+
+            renameCounterMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                _renameCounter(activeId);
+            };
+
+            deleteCounterMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                _deleteCounter(activeId);
+            };
+
+            mb.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                if (Date.now() < suppressMenuClickUntil) return;
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                _closeOpenSwipeRows(null);
+                md.classList.toggle('active');
+            };
+
+            d.addEventListener('click', e => {
+                if (!e.target.closest('.a2')) {
+                    md.classList.remove('active');
+                }
+                if (!e.target.closest('#counter-switcher') && !e.target.closest('#x1')) {
+                    switcher.classList.remove('active');
+                    _syncSwitcherOpenState();
+                }
+
+                // While editing, clicking/tapping anywhere else on screen does NOT exit edit mode
+                if (isEditingNumber) {
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
+                if (Date.now() < suppressBodyTapUntil) return;
+                if (lk || isLockout) return;
+                if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
+                _u();
+                _incrementCounter();
+            });
+
+            d.querySelectorAll('.menu-item').forEach(btn => {
+                btn.addEventListener('touchstart', () => {
+                    btn.classList.add('active-touch');
+                }, { passive: true });
+                btn.addEventListener('touchend', () => {
+                    btn.classList.remove('active-touch');
+                }, { passive: true });
+                btn.addEventListener('touchcancel', () => {
+                    btn.classList.remove('active-touch');
+                }, { passive: true });
+            });
+
+            hintMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                hh = !hh;
+                _applyHintState();
+                _x();
+                _z(hh ? 'bottom hint hidden' : 'bottom hint shown', 2000);
+            };
+
+            lbMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                switcher.classList.remove('active');
+                _syncSwitcherOpenState();
+                lk = true;
+                d.body.classList.add('locked');
+                lo.classList.add('active');
+                if (navigator.vibrate) navigator.vibrate(50)
+            };
+
+            function triggerSetGoal() {
+                if (d.activeElement && typeof d.activeElement.blur === 'function') {
+                    d.activeElement.blur();
+                }
+                setTimeout(() => {
+                    const currentLabel = gl > 0n ? _formatBigCount(gl) : 'none';
+                    const r = prompt('Set Target Goal (current: ' + currentLabel + '). Enter 0 to remove.', gl > 0n ? gl.toString() : '');
+                    _dismissMobileKeyboard();
+                    setTimeout(_dismissMobileKeyboard, 150);
+                    setTimeout(_dismissMobileKeyboard, 350);
+                    if (r !== null) {
+                        const cleaned = r.replace(/[^\d]/g, '');
+                        if (cleaned !== '') {
+                            const n = _parseBigCount(cleaned, 0n);
+                            gl = n;
+                            if (gl > 0n) {
+                                v = 0n;
+                                _stopSpeech();
+                                _z(`goal set to ${_formatBigCount(gl)}`, 2000);
+                            } else {
+                                _z('goal removed', 2000);
+                            }
+                            _w();
+                            _x();
+                        }
+                    }
+                }, 60);
+            }
+
+            goalMenu.onclick = e => {
+                e.stopPropagation();
+                suppressBodyTapUntil = Date.now() + 300;
+                md.classList.remove('active');
+                triggerSetGoal();
+            };
+
+            let sx = 0, cx = 0;
+            sh.addEventListener('touchstart', e => {
+                sx = e.touches[0].clientX;
+                sh.style.transition = ''
+            });
+
+            sh.addEventListener('touchmove', e => {
+                const dx = e.touches[0].clientX - sx,
+                    mx = lo.offsetWidth - sh.offsetWidth - 16;
+                cx = Math.max(0, Math.min(dx, mx));
+                sh.style.transform = `translateX(${cx}px)`;
+                if (cx >= mx * .98) {
+                    lk = false;
+                    d.body.classList.remove('locked');
+                    lo.classList.remove('active');
+                    sh.style.transform = 'translateX(0)';
+                    if (navigator.vibrate) navigator.vibrate([10, 30, 10])
+                }
+            });
+
+            sh.addEventListener('touchend', () => {
+                if (lk) {
+                    sh.style.transition = 'transform .4s cubic-bezier(.175,.885,.32,1.275)';
+                    sh.style.transform = 'translateX(0)'
+                }
+            });
+
+            let gsx = 0, gcx = 0, gDragging = false;
+
+            function _completeGoalTurnOff() {
+                gDragging = false;
+                gl = 0n;
+                isLockout = false;
+                d.body.classList.remove('lockout-active');
+                go.classList.remove('active');
+                gsh.style.transition = '';
+                gsh.style.transform = 'translateX(0)';
+                if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
+                _w();
+                _x();
+                setTimeout(() => _z('goal removed', 2000), 200);
+            }
+
+            function _onGoalSlideStart(clientX) {
+                if (!isLockout) return;
+                gDragging = true;
+                gsx = clientX;
+                gsh.style.transition = '';
+            }
+
+            function _onGoalSlideMove(clientX) {
+                if (!gDragging || !isLockout) return;
+                const mx = go.offsetWidth - gsh.offsetWidth - 16;
+                gcx = Math.max(0, Math.min(clientX - gsx, mx));
+                gsh.style.transform = `translateX(${gcx}px)`;
+                if (gcx >= mx * 0.96) {
+                    _completeGoalTurnOff();
+                }
+            }
+
+            function _onGoalSlideEnd() {
+                if (!gDragging) return;
+                gDragging = false;
+                if (isLockout) {
+                    gsh.style.transition = 'transform .4s cubic-bezier(.175,.885,.32,1.275)';
+                    gsh.style.transform = 'translateX(0)';
+                }
+            }
+
+            gsh.addEventListener('touchstart', e => {
+                e.stopPropagation();
+                _onGoalSlideStart(e.touches[0].clientX);
+            }, { passive: true });
+
+            gsh.addEventListener('touchmove', e => {
+                e.stopPropagation();
+                _onGoalSlideMove(e.touches[0].clientX);
+            }, { passive: true });
+
+            gsh.addEventListener('touchend', e => {
+                e.stopPropagation();
+                _onGoalSlideEnd();
+            });
+
+            gsh.addEventListener('mousedown', e => {
+                e.stopPropagation();
+                _onGoalSlideStart(e.clientX);
+            });
+
+            w.addEventListener('mousemove', e => {
+                if (gDragging) _onGoalSlideMove(e.clientX);
+            });
+
+            w.addEventListener('mouseup', () => {
+                if (gDragging) _onGoalSlideEnd();
+            });
+
+            // Pressing Enter / Done on keyboard commits and closes edit mode
+            f.addEventListener('keydown', e => {
+                if (!isEditingNumber) return;
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                    _dismissMobileKeyboard();
+                    _commitAndExitEditMode(true);
+                }
+            });
+
+            // Live digit input handling: allows inserting/removing digits at any cursor position
+            f.addEventListener('input', () => {
+                if (!isEditingNumber) return;
+                _formatEditableDigitsInPlace(true);
+            });
+
+            // Prevent unintended blur when tapping outside `f` on screen
+            f.addEventListener('blur', () => {
+                if (!isEditingNumber) return;
+                if (Date.now() < programFocusGuardUntil) {
+                    setTimeout(() => {
+                        if (isEditingNumber && d.activeElement !== f) {
+                            _reassertEditFocus();
+                        }
+                    }, 10);
+                    return;
+                }
+                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                const keyboardStillOpen = (editBaselineHeight - currentHeight) > 110;
+                if (keyboardStillOpen) {
+                    setTimeout(() => {
+                        if (isEditingNumber) _reassertEditFocus();
+                    }, 10);
+                }
+            });
+
+            d.body.addEventListener('touchstart', e => {
+                if (lk || isLockout) return;
+                if (!wakeLock) _requestWakeLock();
+
+                // While editing, let touches on `f` place the cursor naturally, and block screen-tap gestures outside `f`
+                if (isEditingNumber) {
+                    e.stopPropagation();
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
+                _u();
+                if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
+                nx = e.touches[0].clientX;
+                ny = e.touches[0].clientY;
+                pt = setTimeout(() => {
+                    sn = !sn;
+                    qf = 1;
+                    if (sn) {
+                        _stopSpeech();
+                    }
+                    _x();
+                    if (navigator.vibrate) navigator.vibrate(50);
+                    _z(sn ? 'Sound off' : 'Sound on', 2000)
+                }, 800)
+            });
+
+            d.body.addEventListener('touchend', e => {
+                if (lk || isLockout) return;
+
+                // While editing, do not trigger swipe gestures or close edit mode on screen tap
+                if (isEditingNumber) {
+                    e.stopPropagation();
+                    suppressBodyTapUntil = Date.now() + 350;
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
+                if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
+                if (pt) { clearTimeout(pt); pt = null }
+                if (qf) { qf = 0; return }
+
+                const dx = nx - e.changedTouches[0].clientX,
+                    dy = ny - e.changedTouches[0].clientY;
+
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+                    suppressBodyTapUntil = Date.now() + 350;
+                    _incrementCounter();
+                } else if (Math.abs(dx) > Math.abs(dy)) {
+                    suppressBodyTapUntil = Date.now() + 350;
+                    if (dx > 50) {
+                        if (v === 0n) {
+                            _stopSpeech();
+                            _z('counter already 0', 1800);
+                            return;
+                        }
+                        const prevValue = v;
+                        const targetCounterId = activeId;
+                        const targetCounterName = currentCounter.name;
+                        setTimeout(() => {
+                            const confirmed = w.confirm(`Reset "${targetCounterName}" (${_formatBigCount(prevValue)}) to 0?`);
+                            if (!confirmed) return;
+                            _stopSpeech();
+                            if (navigator.vibrate) navigator.vibrate(40);
+                            const targetObj = counters.find(c => c.id === targetCounterId);
+                            if (targetObj) targetObj.v = '0';
+                            if (activeId === targetCounterId) {
+                                v = 0n;
+                                _w();
+                            }
+                            _x();
+                            _showUndoToast(`Reset to 0 (was ${_formatBigCount(prevValue)})`, () => {
+                                const restoreObj = counters.find(c => c.id === targetCounterId);
+                                if (!restoreObj) return;
+                                restoreObj.v = prevValue.toString();
+                                if (activeId === targetCounterId) {
+                                    v = prevValue;
+                                    _w();
+                                }
+                                _x();
+                                _z('reset undone', 2000);
+                            }, 5500);
+                        }, 30);
+                    } else if (dx < -50) {
+                        const r = prompt('Set Increment (current: ' + st + ')', st);
+                        _dismissMobileKeyboard();
+                        setTimeout(_dismissMobileKeyboard, 150);
+                        setTimeout(_dismissMobileKeyboard, 350);
+                        if (r !== null) {
+                            const n = parseInt(r, 10);
+                            st = (!isNaN(n) && n > 0) ? n : 1;
+                            _z(`increment set to ${st}`, 2000);
+                            _w(); _x()
+                        }
+                    }
+                } else {
+                    suppressBodyTapUntil = Date.now() + 350;
+                    if (dy > 50) {
+                        _enterEditMode();
+                    } else if (dy < -50) {
+                        if (v > 0n) {
+                            const targetCounterId = activeId;
+                            const targetCounterName = currentCounter.name;
+                            const currentVal = v;
+                            setTimeout(() => {
+                                const confirmed = w.confirm(`Subtract 1 from "${targetCounterName}" (${_formatBigCount(currentVal)} → ${_formatBigCount(currentVal - 1n)})?`);
+                                if (!confirmed) return;
+                                if (navigator.vibrate) navigator.vibrate(40);
+                                const targetObj = counters.find(c => c.id === targetCounterId);
+                                if (targetObj && _parseBigCount(targetObj.v, 0n) > 0n) {
+                                    targetObj.v = (_parseBigCount(targetObj.v, 0n) - 1n).toString();
+                                }
+                                if (activeId === targetCounterId && v > 0n) {
+                                    v = v - 1n;
+                                    if (v === 0n) {
+                                        _stopSpeech();
+                                    } else {
+                                        _p(_formatBigCount(v));
+                                    }
+                                    _w();
+                                }
+                                _x();
+                                _z('number subtracted', 2000);
+                            }, 30);
+                        }
+                    }
+                }
+            });
+
+            _w();
+            _x();
+            stt = setTimeout(() => { i.classList.add('v') }, 0)
+        })()
+    </script>
+
+</body></html>
