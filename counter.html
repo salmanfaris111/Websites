@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
+<html lang="en"><head>
+    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -406,6 +405,15 @@
             transition: font-size 0.15s ease-out;
         }
 
+        /* Allow text selection & cursor placement anywhere inside the counter while editing */
+        .a9.editing {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            touch-action: manipulation !important;
+            cursor: text !important;
+            caret-color: #ffffff;
+        }
+
         .b1 {
             font-size: 1rem;
             letter-spacing: .05rem;
@@ -718,7 +726,7 @@
         </div>
     </div>
     <div id="x3" class="b3">
-        <span id="x4"></span>
+        <span id="x4">edit with keyboard • enter or close keyboard to finish</span>
     </div>
     <div id="undo-toast" class="undo-toast" role="status" aria-live="polite">
         <span id="undo-toast-text" class="undo-toast-text"></span>
@@ -728,15 +736,15 @@
     <div class="a3">
         <div id="x6" class="a4">
             <svg class="a5" width="100%" height="100%" viewBox="0 0 100 100">
-                <circle class="a6" stroke-width="2" fill="transparent" r="48" cx="50" cy="50" />
+                <circle class="a6" stroke-width="2" fill="transparent" r="48" cx="50" cy="50" style="stroke-dasharray: 301.593, 301.593;"></circle>
             </svg>
         </div>
         <div class="a7">
             <span id="x7" class="a8"></span>
             <span id="x8" class="a8"></span>
         </div>
-        <div id="x9" class="a9" contenteditable="false" inputmode="numeric">0</div>
-        <div id="y1" class="b1 v">Tap anywhere to count</div>
+        <div id="x9" class="a9 editing" contenteditable="true" inputmode="numeric" style="font-size: 8vw;">65,556,665,959,295,959,595,929,929,292,959,595,922,952,915,656,655,666,666,666,622,232,882,259,558,856,708</div>
+        <div id="y1" class="b1">Tap anywhere to count</div>
     </div>
     <div class="b2">
         <span>swipe up: edit</span>
@@ -749,9 +757,8 @@
         <div class="slider-track">
             <span class="slider-text">Swipe to unlock</span>
             <div class="slider-handle" id="slider-handle">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18l6-6-6-6" />
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6"></path>
                 </svg>
             </div>
         </div>
@@ -760,9 +767,8 @@
         <div class="slider-track">
             <span class="slider-text">Goal reached • Slide off</span>
             <div class="slider-handle" id="goal-slider-handle">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 18l6-6-6-6" />
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6"></path>
                 </svg>
             </div>
         </div>
@@ -790,8 +796,15 @@
 
             f.contentEditable = 'false';
 
+            // Tracks whether the user is actively editing the counter value via keyboard
+            let isEditingNumber = false;
+            let keyboardWasOpenDuringEdit = false;
+            let editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+            let keyboardDismissDebounce = null;
+            let programFocusGuardUntil = 0;
+
             // Safely parses non-negative integers (including trillions+ / big numbers)
-            function _parseBigCount(raw, fallback = 0) {
+            function _parseBigCount(raw, fallback = 0n) {
                 if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
                 if (typeof raw === 'number') {
                     if (!Number.isFinite(raw) || raw < 0) return fallback;
@@ -894,6 +907,214 @@
 
             rg.style.strokeDasharray = `${cr} ${cr}`;
 
+            // Counts how many characters exist before a given DOM node/offset inside `f`
+            function _getCaretCharIndex(container, targetNode, targetOffset) {
+                let count = 0;
+                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+                let node = walker.nextNode();
+                while (node) {
+                    if (node === targetNode) {
+                        return count + Math.min(targetOffset, node.textContent.length);
+                    }
+                    count += node.textContent.length;
+                    node = walker.nextNode();
+                }
+                return count;
+            }
+
+            // Restores caret position by character index inside `f`
+            function _setCaretByCharIndex(container, charIndex) {
+                const walker = d.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+                let node = walker.nextNode();
+                let remaining = Math.max(0, charIndex);
+
+                while (node) {
+                    const len = node.textContent.length;
+                    if (remaining <= len) {
+                        const range = d.createRange();
+                        range.setStart(node, remaining);
+                        range.collapse(true);
+                        const sel = w.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                        return;
+                    }
+                    remaining -= len;
+                    node = walker.nextNode();
+                }
+
+                // Fallback to end of container
+                const range = d.createRange();
+                range.selectNodeContents(container);
+                range.collapse(false);
+                const sel = w.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+
+            // Formats raw digits with commas while preserving cursor position during live editing
+            function _formatEditableDigitsInPlace(keepCaret = true) {
+                if (!isEditingNumber) return;
+
+                let caretDigitPos = null;
+                if (keepCaret) {
+                    const sel = w.getSelection();
+                    if (sel && sel.rangeCount > 0) {
+                        const range = sel.getRangeAt(0);
+                        const prefixChars = _getCaretCharIndex(f, range.startContainer, range.startOffset);
+                        const fullText = f.textContent || '';
+                        const beforeCaret = fullText.slice(0, prefixChars);
+                        caretDigitPos = beforeCaret.replace(/[^\d]/g, '').length;
+                    }
+                }
+
+                const rawDigits = (f.textContent || '').replace(/[^\d]/g, '');
+                // Strip leading zeros only if there are extra digits after them; keep at least "0" or empty while typing
+                let normalizedDigits = rawDigits;
+                if (rawDigits.length > 1) {
+                    normalizedDigits = rawDigits.replace(/^0+/, '');
+                    if (normalizedDigits === '') normalizedDigits = '0';
+                }
+
+                const formatted = normalizedDigits
+                    ? normalizedDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+                    : '';
+
+                _updateNumberSize(formatted || '0');
+
+                if (f.textContent !== formatted) {
+                    f.textContent = formatted;
+                }
+
+                if (keepCaret && caretDigitPos !== null) {
+                    // Map digit count back to index in comma-formatted string
+                    let digitsSeen = 0;
+                    let targetFormattedIndex = formatted.length;
+                    for (let idx = 0; idx < formatted.length; idx++) {
+                        if (/\d/.test(formatted[idx])) {
+                            if (digitsSeen === caretDigitPos) {
+                                targetFormattedIndex = idx;
+                                break;
+                            }
+                            digitsSeen++;
+                        }
+                    }
+                    _setCaretByCharIndex(f, targetFormattedIndex);
+                }
+            }
+
+            // Enters edit mode on swipe up and opens the virtual keyboard
+            function _enterEditMode() {
+                if (isEditingNumber) return;
+                isEditingNumber = true;
+                keyboardWasOpenDuringEdit = false;
+                editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                if (keyboardDismissDebounce) {
+                    clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = null;
+                }
+
+                f.contentEditable = 'true';
+                f.classList.add('editing');
+                const formatted = _formatBigCount(v);
+                f.textContent = formatted;
+                _updateNumberSize(formatted);
+
+                programFocusGuardUntil = Date.now() + 350;
+                f.focus({ preventScroll: false });
+
+                const r = d.createRange();
+                const s = w.getSelection();
+                r.selectNodeContents(f);
+                r.collapse(false);
+                s.removeAllRanges();
+                s.addRange(r);
+            }
+
+            // Commits the edited value and exits edit mode
+            function _commitAndExitEditMode(showToast = true) {
+                if (!isEditingNumber) return;
+                if (keyboardDismissDebounce) {
+                    clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = null;
+                }
+                isEditingNumber = false;
+                keyboardWasOpenDuringEdit = false;
+                f.classList.remove('editing');
+                f.contentEditable = 'false';
+
+                const parsed = _parseBigCount(f.textContent || '', 0n);
+                const changed = parsed !== v;
+                v = parsed;
+
+                const sel = w.getSelection();
+                if (sel) sel.removeAllRanges();
+                if (d.activeElement === f && typeof f.blur === 'function') {
+                    f.blur();
+                }
+
+                _w();
+                _x();
+                _u();
+
+                if (showToast && changed) {
+                    _z(`set to ${_formatBigCount(v)}`, 1800);
+                }
+            }
+
+            // Keeps focus on `f` when the user taps on the screen or tries to blur away while editing,
+            // so only keyboard actions (Enter/Done or hiding the keyboard) close edit mode.
+            function _reassertEditFocus() {
+                if (!isEditingNumber) return;
+                programFocusGuardUntil = Date.now() + 250;
+                if (f.contentEditable !== 'true') {
+                    f.contentEditable = 'true';
+                }
+                if (!f.classList.contains('editing')) {
+                    f.classList.add('editing');
+                }
+                if (d.activeElement !== f) {
+                    f.focus({ preventScroll: true });
+                }
+            }
+
+            // Monitors visualViewport height changes to detect when the on-screen keyboard opens and then closes
+            function _handleViewportResizeForEdit() {
+                if (!isEditingNumber) {
+                    editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                    return;
+                }
+
+                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                const heightDrop = editBaselineHeight - currentHeight;
+
+                // Keyboard opened (viewport shrank noticeably)
+                if (heightDrop > 110) {
+                    keyboardWasOpenDuringEdit = true;
+                    if (keyboardDismissDebounce) {
+                        clearTimeout(keyboardDismissDebounce);
+                        keyboardDismissDebounce = null;
+                    }
+                    return;
+                }
+
+                // Keyboard closed after having been opened
+                if (keyboardWasOpenDuringEdit && heightDrop <= 60) {
+                    if (keyboardDismissDebounce) clearTimeout(keyboardDismissDebounce);
+                    keyboardDismissDebounce = setTimeout(() => {
+                        keyboardDismissDebounce = null;
+                        if (isEditingNumber) {
+                            _commitAndExitEditMode(true);
+                        }
+                    }, 90);
+                }
+            }
+
+            if (w.visualViewport) {
+                w.visualViewport.addEventListener('resize', _handleViewportResizeForEdit);
+            }
+            w.addEventListener('resize', _handleViewportResizeForEdit);
+
             function _dismissMobileKeyboard() {
                 try {
                     if (d.activeElement && typeof d.activeElement.blur === 'function') {
@@ -991,7 +1212,7 @@
             function _u() {
                 if (stt) clearTimeout(stt);
                 i.classList.remove('v');
-                stt = setTimeout(() => { if(!isLockout) i.classList.add('v') }, 5e3)
+                stt = setTimeout(() => { if(!isLockout && !isEditingNumber) i.classList.add('v') }, 5e3)
             }
 
             function _p(textToSpeak) {
@@ -1033,14 +1254,14 @@
                 const len = formattedText.length;
                 if (len <= 4) {
                     f.style.fontSize = '18vw';
-                } else if (len <= 7) {
-                    f.style.fontSize = '13.5vw';
-                } else if (len <= 11) {
+                } else if (len <= 8) {
+                    f.style.fontSize = '15vw';
+                } else if (len <= 13) {
+                    f.style.fontSize = '12vw';
+                } else if (len <= 20) {
                     f.style.fontSize = '9.5vw';
-                } else if (len <= 16) {
-                    f.style.fontSize = '7.5vw';
                 } else {
-                    f.style.fontSize = '6.2vw';
+                    f.style.fontSize = '8vw';
                 }
             }
 
@@ -1055,9 +1276,11 @@
                 deleteCounterMenu.style.display = isCustomCounter ? 'flex' : 'none';
 
                 titleText.textContent = currentCounter.name;
-                const formatted = _formatBigCount(v);
-                f.textContent = formatted;
-                _updateNumberSize(formatted);
+                if (!isEditingNumber) {
+                    const formatted = _formatBigCount(v);
+                    f.textContent = formatted;
+                    _updateNumberSize(formatted);
+                }
 
                 if (st > 1) {
                     sd.textContent = 'Increment: ' + st.toLocaleString('en-US');
@@ -1241,7 +1464,6 @@
                 });
             }
 
-            // Collapses any transient state when closing/reopening switcher
             function _closeOpenSwipeRows() {}
 
             function _switchToCounter(id) {
@@ -1422,7 +1644,6 @@
                 switcher.appendChild(footer);
             }
 
-            // Chrome-like press & swipe-down selection on top-left counter button
             let switcherWasOpenOnTouchStart = false;
 
             titleBtn.addEventListener('touchstart', e => {
@@ -1488,7 +1709,6 @@
                     }
                 }
 
-                // Simple tap (no downward drag): if menu was already open on touchstart, close it
                 if (!titleDraggedDown && switcherWasOpenOnTouchStart) {
                     switcher.classList.remove('active');
                     _syncSwitcherOpenState();
@@ -1524,7 +1744,6 @@
                 _syncSwitcherOpenState();
             };
 
-            // Chrome-like press & swipe-down selection on top-right 3-dot menu button
             mb.addEventListener('touchstart', e => {
                 if (lk || isLockout) return;
                 e.stopPropagation();
@@ -1639,10 +1858,18 @@
                     switcher.classList.remove('active');
                     _syncSwitcherOpenState();
                 }
+
+                // While editing, clicking/tapping anywhere else on screen does NOT exit edit mode
+                if (isEditingNumber) {
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
                 if (Date.now() < suppressBodyTapUntil) return;
                 if (lk || isLockout) return;
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
-                if (f.contentEditable === 'true') return;
                 _u();
                 _incrementCounter();
             });
@@ -1813,17 +2040,57 @@
                 if (gDragging) _onGoalSlideEnd();
             });
 
+            // Pressing Enter / Done on keyboard commits and closes edit mode
             f.addEventListener('keydown', e => {
-                if (e.key === 'Enter') {
+                if (!isEditingNumber) return;
+                if (e.key === 'Enter' || e.keyCode === 13) {
                     e.preventDefault();
-                    f.blur()
+                    _dismissMobileKeyboard();
+                    _commitAndExitEditMode(true);
+                }
+            });
+
+            // Live digit input handling: allows inserting/removing digits at any cursor position
+            f.addEventListener('input', () => {
+                if (!isEditingNumber) return;
+                _formatEditableDigitsInPlace(true);
+            });
+
+            // Prevent unintended blur when tapping outside `f` on screen
+            f.addEventListener('blur', () => {
+                if (!isEditingNumber) return;
+                if (Date.now() < programFocusGuardUntil) {
+                    setTimeout(() => {
+                        if (isEditingNumber && d.activeElement !== f) {
+                            _reassertEditFocus();
+                        }
+                    }, 10);
+                    return;
+                }
+                // If user tapped outside `f` while keyboard is still open, keep editing open
+                const currentHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
+                const keyboardStillOpen = (editBaselineHeight - currentHeight) > 110;
+                if (keyboardStillOpen) {
+                    setTimeout(() => {
+                        if (isEditingNumber) _reassertEditFocus();
+                    }, 10);
                 }
             });
 
             d.body.addEventListener('touchstart', e => {
                 if (lk || isLockout) return;
-                _u();
                 if (!wakeLock) _requestWakeLock();
+
+                // While editing, let touches on `f` place the cursor naturally, and block screen-tap gestures outside `f`
+                if (isEditingNumber) {
+                    e.stopPropagation();
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
+                _u();
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
                 nx = e.touches[0].clientX;
                 ny = e.touches[0].clientY;
@@ -1838,10 +2105,20 @@
 
             d.body.addEventListener('touchend', e => {
                 if (lk || isLockout) return;
+
+                // While editing, do not trigger swipe gestures or close edit mode on screen tap
+                if (isEditingNumber) {
+                    e.stopPropagation();
+                    suppressBodyTapUntil = Date.now() + 350;
+                    if (!e.target.closest('#x9')) {
+                        _reassertEditFocus();
+                    }
+                    return;
+                }
+
                 if (e.target.closest('.a2') || e.target.closest('.a1') || e.target.closest('.b3') || e.target.closest('#undo-toast') || e.target.closest('#counter-switcher') || e.target.closest('#lock-overlay') || e.target.closest('#goal-overlay')) return;
                 if (pt) { clearTimeout(pt); pt = null }
                 if (qf) { qf = 0; return }
-                if (f.contentEditable === 'true') { f.blur(); return }
 
                 const dx = nx - e.changedTouches[0].clientX,
                     dy = ny - e.changedTouches[0].clientY;
@@ -1897,11 +2174,7 @@
                 } else {
                     suppressBodyTapUntil = Date.now() + 350;
                     if (dy > 50) {
-                        f.contentEditable = 'true';
-                        f.focus();
-                        const r = d.createRange(), s = w.getSelection();
-                        r.selectNodeContents(f); r.collapse(!1);
-                        s.removeAllRanges(); s.addRange(r)
+                        _enterEditMode();
                     } else if (dy < -50) {
                         if (v > 0n) {
                             const targetCounterId = activeId;
@@ -1928,16 +2201,10 @@
                 }
             });
 
-            f.onblur = () => {
-                f.contentEditable = 'false';
-                v = _parseBigCount(f.textContent, 0n);
-                _w(); _x(); _u()
-            };
-
             _w();
             _x();
             stt = setTimeout(() => { i.classList.add('v') }, 0)
         })()
     </script>
-</body>
-</html>
+
+</body></html>
