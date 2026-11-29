@@ -304,7 +304,7 @@
             }
         });
 
-        // Display transient feedback toast
+        // Display transient feedback toast (always replays pop-up animation)
         function _showStatus(msg, isInteractive = false) {
             if (!_apStatus) return;
             if (_statusTimer) clearTimeout(_statusTimer);
@@ -316,7 +316,15 @@
                 _apStatus.classList.remove('interactive');
             }
 
-            _apStatus.classList.add('visible');
+            // Reset transition/state so rapid triggers always animate in cleanly
+            _apStatus.style.transition = 'none';
+            _apStatus.classList.remove('visible');
+            void _apStatus.offsetWidth; // Force reflow
+            _apStatus.style.transition = '';
+
+            requestAnimationFrame(() => {
+                _apStatus.classList.add('visible');
+            });
 
             const displayTime = isInteractive ? 3500 : 2200;
 
@@ -649,4 +657,3 @@
     </script>
 </body>
 </html>
-
