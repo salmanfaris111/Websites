@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
+// Configure Tailwind CSS custom fonts and color tokens safely
 if (typeof tailwind !== 'undefined') {
   tailwind.config = {
     theme: {
@@ -28,6 +29,7 @@ if (typeof tailwind !== 'undefined') {
 }
 </script>
 <style>
+/* Base page styling and smooth scrolling */
 html { 
   background-color: #000000; 
   scroll-behavior: smooth; 
@@ -47,6 +49,7 @@ body {
   overscroll-behavior-y: contain;
 }
 
+/* Hyphen styling for consistent typography */
 .st-hyphen {
   font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
   font-weight: 400 !important;
@@ -55,17 +58,22 @@ body {
   vertical-align: baseline;
 }
 
+/* Navigation bar blur transition on scroll */
 .z0 { transition: background-color .4s, backdrop-filter .4s, border-color .4s; }
 .z0.zs { background-color: rgba(0,0,0,.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,.08); }
+
+/* Reveal animation states */
 .z1 { opacity: 0; transform: translateY(40px); filter: blur(15px); transition: all 1.8s cubic-bezier(.16,1,.3,1); }
 .z1.za { opacity: 1; transform: none; filter: blur(0); }
 
+/* Paragraph indentation on desktop */
 .zi { text-indent: 12rem; }
 @media (max-width: 768px) { .zi { text-indent: 0; } }
 
+/* Accent tokens and scroll prompt pulse */
 .zs1 { font-size: 11px; letter-spacing: .8em; text-transform: uppercase; font-family: Inter, sans-serif; opacity: 0.4; color: #fff; font-weight: 600; }
-.zb { color: #C5A059; opacity: 0.9; text-shadow: 0 0 30px rgba(197,160,89,0.3); }
-.zd { color: #C5A059; text-shadow: 0 0 15px rgba(197,160,89,0.5); }
+.zb { color: #E5E5E0; opacity: 0.9; text-shadow: 0 0 30px rgba(229,229,224,0.22); }
+.zd { color: #E5E5E0; text-shadow: 0 0 15px rgba(229,229,224,0.35); }
 @keyframes flash { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.7; } }
 .zf { animation: flash 2s ease-in-out infinite; }
 #sd { transition: opacity 0.5s ease, visibility 0.5s; }
@@ -102,6 +110,7 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
 
 <script>
 (function() {
+  // Collection of daily themes and paragraphs rotated by day of year
   const dailyThemes = [
     {
       theme: "Be Relentless",
@@ -109,7 +118,7 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
         "Stop asking for an easy life. Hard work separates strong people from weak people. Comfort makes you soft, while daily struggle builds real power. Face your battles head-on and never back down.",
         "Discipline means doing the work even when you are tired and sore. Anyone can show up when they feel motivated or excited. Real strength shows when you push through pain and keep going anyway.",
         "Demand the absolute best from yourself every single morning. Stay calm, stay quiet, and keep moving forward without complaining. Victory always belongs to the person who simply refuses to quit.",
-        "Outwork your doubts and outlast every obstacle standing in your way. Let your daily effort speak louder than your fears. Be relentless."
+        "Outwork your doubts and outlast every obstacle standing in your way. Let action be your only answer. Be relentless."
       ]
     },
     {
@@ -339,13 +348,23 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
     }
   ];
 
+  // Wrap sentences in span elements and style hyphens consistently
   const wrapWords = (text) => {
-    return text.split(/\.\s*/).filter(s => s.trim().length > 0).map(sentence => {
-      const cleanSentence = sentence.trim().replace(/-/g, '<span class="st-hyphen">-</span>');
-      return `<span class="hi">${cleanSentence}.</span> `;
-    }).join("");
+    try {
+      return text
+        .split(/\.\s*/)
+        .filter(s => s.trim().length > 0)
+        .map(sentence => {
+          const cleanSentence = sentence.trim().replace(/-/g, '<span class="st-hyphen">-</span>');
+          return `<span class="hi">${cleanSentence}.</span> `;
+        })
+        .join("");
+    } catch (err) {
+      return text;
+    }
   };
 
+  // Update current weekday and formatted date in top navigation bar
   const updateClockAndStats = () => {
     try {
       const now = new Date();
@@ -355,19 +374,23 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
       }
       const dateEl = document.getElementById("t0");
       if (dateEl) {
-        dateEl.textContent = `${now.toLocaleDateString("en-US", { month: "long" }).toUpperCase()} ${now.toLocaleDateString("en-US", { day: "2-digit" })} / ${now.getFullYear()}`;
+        const month = now.toLocaleDateString("en-US", { month: "long" }).toUpperCase();
+        const day = now.toLocaleDateString("en-US", { day: "2-digit" });
+        const year = now.getFullYear();
+        dateEl.textContent = `${month} ${day} / ${year}`;
       }
     } catch (err) {
       console.error("Clock update error:", err);
     }
   };
 
+  // Calculate day of year and render active theme and paragraphs
   const init = () => {
     try {
       const now = new Date();
       const start = new Date(now.getFullYear(), 0, 0);
       const diff = now - start + (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000;
-      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const dayOfYear = Math.max(1, Math.floor(diff / (1000 * 60 * 60 * 24)));
 
       const dayCounterEl = document.getElementById("day-counter");
       if (dayCounterEl) {
@@ -375,36 +398,43 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
       }
 
       const currentTopic = dailyThemes[dayOfYear % dailyThemes.length];
-      
+
       const headingEl = document.getElementById("h0");
       if (headingEl) {
         headingEl.textContent = currentTopic.theme;
       }
-      
+
       const mainArticleEl = document.getElementById("m0");
       if (mainArticleEl) {
-        mainArticleEl.innerHTML = currentTopic.paragraphs.map((paragraph, index) => {
-          const indentClass = index % 2 === 0 ? " zi" : "";
-          return `<div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight${indentClass}">${wrapWords(paragraph)}</p></div>`;
-        }).join("");
+        mainArticleEl.innerHTML = currentTopic.paragraphs
+          .map((paragraph, index) => {
+            const indentClass = index % 2 === 0 ? " zi" : "";
+            return `<div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight${indentClass}">${wrapWords(paragraph)}</p></div>`;
+          })
+          .join("");
       }
 
       updateClockAndStats();
-      
+
+      // Observe elements for smooth scroll-triggered reveal
       const animatedEls = document.querySelectorAll(".z1");
       if ("IntersectionObserver" in window) {
-        const generalObserver = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("za");
-            }
-          });
-        }, { threshold: 0.05 });
+        const generalObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("za");
+              }
+            });
+          },
+          { threshold: 0.05 }
+        );
         animatedEls.forEach(el => generalObserver.observe(el));
       } else {
         animatedEls.forEach(el => el.classList.add("za"));
       }
 
+      // Immediately show hero section elements
       setTimeout(() => {
         document.querySelectorAll("section .z1").forEach(el => el.classList.add("za"));
       }, 150);
@@ -414,14 +444,24 @@ footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
     }
   };
 
-  window.addEventListener("scroll", () => {
-    const s = window.scrollY;
-    const navEl = document.getElementById("n0");
-    if (navEl) navEl.classList.toggle("zs", s > 10);
-    const sdEl = document.getElementById("sd");
-    if (sdEl) sdEl.style.opacity = s > 20 ? "0" : "1";
-  }, { passive: true });
+  // Adjust navbar blur and scroll indicator on scroll
+  window.addEventListener(
+    "scroll",
+    () => {
+      try {
+        const s = window.scrollY;
+        const navEl = document.getElementById("n0");
+        if (navEl) navEl.classList.toggle("zs", s > 10);
+        const sdEl = document.getElementById("sd");
+        if (sdEl) sdEl.style.opacity = s > 20 ? "0" : "1";
+      } catch (err) {
+        console.error("Scroll handler error:", err);
+      }
+    },
+    { passive: true }
+  );
 
+  // Start application once DOM is ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
       init();
