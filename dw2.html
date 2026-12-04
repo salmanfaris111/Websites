@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
+<meta name="theme-color" content="#000000">
+<title>Salman Faris</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="Forge an unbreakable mind. Be a man of your word. Don't waste time. Stay disciplined. Stay focused. This is the way.">
+<meta name="author" content="Salman Faris">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+if (typeof tailwind !== 'undefined') {
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          f1: ['Inter', 'sans-serif'],
+          f2: ['Inter', 'sans-serif']
+        },
+        colors: { c1: '#000000', c2: '#C5A059', eye: '#B8B8B0' }
+      }
+    }
+  };
+}
+</script>
+<style>
+html { 
+  background-color: #000000; 
+  scroll-behavior: smooth; 
+  overscroll-behavior-y: contain; 
+}
+
+body { 
+  margin: 0; 
+  background-color: #000000;
+  color: #d1d1d1; 
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased; 
+  min-height: 100vh;
+  overflow-x: hidden; 
+  -webkit-overflow-scrolling: touch; 
+  overscroll-behavior-y: contain;
+}
+
+.st-hyphen {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+  display: inline-block;
+  transform: scaleX(1.05);
+  vertical-align: baseline;
+}
+
+.z0 { transition: background-color .4s, backdrop-filter .4s, border-color .4s; }
+.z0.zs { background-color: rgba(0,0,0,.45); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-bottom: 1px solid rgba(255,255,255,.08); }
+.z1 { opacity: 0; transform: translateY(40px); filter: blur(15px); transition: all 1.8s cubic-bezier(.16,1,.3,1); }
+.z1.za { opacity: 1; transform: none; filter: blur(0); }
+
+.zi { text-indent: 12rem; }
+@media (max-width: 768px) { .zi { text-indent: 0; } }
+
+.zs1 { font-size: 11px; letter-spacing: .8em; text-transform: uppercase; font-family: Inter, sans-serif; opacity: 0.4; color: #fff; font-weight: 600; }
+.zb { color: #C5A059; opacity: 0.9; text-shadow: 0 0 30px rgba(197,160,89,0.3); }
+.zd { color: #C5A059; text-shadow: 0 0 15px rgba(197,160,89,0.5); }
+@keyframes flash { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.7; } }
+.zf { animation: flash 2s ease-in-out infinite; }
+#sd { transition: opacity 0.5s ease, visibility 0.5s; }
+
+.hi { color: #fff; display: inline-block; }
+
+footer { padding-top: 80px; padding-bottom: 60px; position: relative; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<nav id="n0" class="z0 fixed top-0 w-full z-50 py-4 px-8 flex justify-between items-center border-b border-transparent">
+  <div id="d0" class="zd text-[10px] uppercase tracking-[0.4em] font-f2 font-medium">TODAY</div>
+  <div id="t0" class="text-[10px] uppercase tracking-[0.4em] text-white/80 font-f2 font-medium"></div>
+</nav>
+
+<main class="relative w-full">
+  <section class="h-screen flex flex-col items-center justify-center px-6 relative z-10">
+    <div class="text-center flex-grow flex flex-col justify-center items-center">
+      <div id="day-counter" class="zd text-[9px] sm:text-[11px] uppercase tracking-[0.6em] font-f2 font-medium opacity-90 mb-4 z1" style="transition-delay:0.1s"></div>
+      <h1 id="h0" class="font-f1 font-bold text-6xl sm:text-8xl md:text-[11rem] lg:text-[14rem] tracking-tight leading-tight md:leading-none z1 text-white" style="transition-delay:0.2s"></h1>
+    </div>
+    <div id="sd" class="pb-40 md:pb-24 z1" style="transition-delay:0.8s">
+      <div class="zs1 zf">Scroll Down</div>
+    </div>
+  </section>
+
+  <article id="m0" class="max-w-screen-2xl mx-auto px-6 pt-40 pb-20 relative z-10 space-y-72"></article>
+</main>
+
+<footer class="w-full flex justify-center px-6 relative z-10 z1">
+  <div class="text-[9px] uppercase tracking-[0.8em] font-f2 text-white font-medium opacity-30">BY SALMAN FARIS</div>
+</footer>
+
+<script>
+(function() {
+  const dailyThemes = [
+    {
+      theme: "Be Relentless",
+      paragraphs: [
+        "Stop asking for an easy life. Hard work separates strong people from weak people. Comfort makes you soft, while daily struggle builds real power. Face your battles head-on and never back down.",
+        "Discipline means doing the work even when you are tired and sore. Anyone can show up when they feel motivated or excited. Real strength shows when you push through pain and keep going anyway.",
+        "Demand the absolute best from yourself every single morning. Stay calm, stay quiet, and keep moving forward without complaining. Victory always belongs to the person who simply refuses to quit.",
+        "Outwork your doubts and outlast every obstacle standing in your way. Let your daily effort speak louder than your fears. Be relentless."
+      ]
+    },
+    {
+      theme: "Never Settle",
+      paragraphs: [
+        "Average is a slow trap designed to keep you comfortable and asleep. Do not accept a small life just because it feels safe and familiar. You were made for far more than just getting by.",
+        "Comfort is the quiet enemy of all real growth. The moment you feel satisfied with where you are, you stop improving. Keep raising your standards and push past your old limits every single day.",
+        "Do not lower your dreams to match your current situation. Raise your effort, sharpen your focus, and build the strength to reach higher. Demand excellence in everything you touch.",
+        "Stay hungry, stay sharp, and refuse to accept anything less than your true potential. Never settle."
+      ]
+    },
+    {
+      theme: "Keep Moving Forward",
+      paragraphs: [
+        "Life will knock you down hard when you least expect it. Do not stay on the ground feeling sorry for yourself or blaming others. Stand back up, dust yourself off, and take the next step.",
+        "You cannot change what happened yesterday, so stop staring behind you. Regret only steals energy from the battle right in front of you. Put all your focus on what you can control right now.",
+        "Even slow progress is still real victory when you refuse to stop. One honest step every single day will carry you farther than you ever imagined. Keep your head up and keep pushing.",
+        "No matter how heavy the storm gets or how tired your legs feel, do not stop walking. Keep moving forward."
+      ]
+    },
+    {
+      theme: "Zero Excuses",
+      paragraphs: [
+        "Your body always wants to rest, but rest builds nothing of value. Stop making clever excuses and do what needs to be done. Attack your hardest tasks right now without hesitation.",
+        "Nobody is coming to save you from your own laziness. Nobody cares about your complaints or your reasons for failing. Own your life completely, drop the excuses, and get the job done.",
+        "Real character is built in the dark when nobody is watching or clapping. Rise early, work hard in silence, and let your real results speak for you.",
+        "Own every choice, every mistake, and every outcome in your life starting today. Zero excuses."
+      ]
+    },
+    {
+      theme: "Hard Truths",
+      paragraphs: [
+        "The world only respects real work, never big talk or empty promises. Big dreams without daily action are just lies you tell yourself to feel good. Let your actions prove who you truly are.",
+        "Time is slipping away quietly every single second of the day. You do not have forever to get your life together. Stop wasting precious hours on useless things and make real progress today.",
+        "Do not fear hard work, heavy pressure, or difficult seasons. Fear wasted days, weak habits, and broken promises to yourself. Stand tall and crush your goals.",
+        "Face reality with clear eyes, drop every illusion, and build something real with your own two hands. Hard truths."
+      ]
+    },
+    {
+      theme: "Stay Focused",
+      paragraphs: [
+        "Shut off the constant noise around you. Put away your phone and stop chasing cheap entertainment that numbs your brain. Guard your attention fiercely because your entire future depends on it.",
+        "Do not scatter your energy trying to do ten things at once. Pick your single most important goal, put 100% of your power into it, and master it step by step.",
+        "Learn to love quiet, uninterrupted, hard work. Say no to foolish distractions and time-wasters today so you can win big tomorrow.",
+        "Lock your eyes on the target and refuse to look away until the mission is complete. Stay focused."
+      ]
+    },
+    {
+      theme: "Never Give Up",
+      paragraphs: [
+        "Quitting is never an option on your path. If you strike a rock a hundred times and it does not crack, the very next hit will shatter it completely. Keep swinging.",
+        "The pain of discipline is temporary, but the pain of regret lasts forever. Suffer willingly today through hard work so you can stand proud for the rest of your life.",
+        "Win the battle inside your own mind before anything else. Face every setback with courage, keep your chin high, and finish what you started.",
+        "Outlast the pain, outlast the doubt, and outlast the storm until victory is yours. Never give up."
+      ]
+    },
+    {
+      theme: "Take Action",
+      paragraphs: [
+        "Thinking too much only breeds fear and hesitation. Doing the work kills fear immediately. Stop overthinking every tiny detail—just step forward and start working right now.",
+        "Where you stand today is the direct result of what you did yesterday. Where you will be tomorrow depends entirely on what you do right now. Act today.",
+        "Talk is cheap and empty words mean nothing in the real world. Put your head down, work harder than everyone around you, and let your results make the noise.",
+        "Stop waiting for the perfect moment because it will never come—start where you are right now. Take action."
+      ]
+    },
+    {
+      theme: "Live Everyday",
+      paragraphs: [
+        "Attack today like it is your very last chance to prove yourself. Pour 100% of your energy and focus into this exact moment. Leave nothing important undone.",
+        "Tomorrow is never promised to anyone on this earth. Waking up with breath in your lungs today is a priceless gift. Do not waste it on anger, worry, or lazy habits.",
+        "When you lay your head down to sleep tonight, make sure you gave your absolute best effort. Rest with deep peace knowing you held nothing back.",
+        "Make every single sunrise count and leave no room for wasted hours. Live everyday."
+      ]
+    },
+    {
+      theme: "Believe In Yourself",
+      paragraphs: [
+        "You carry far more strength inside you than you realize. Kill self-doubt the second it enters your mind. You were built to endure pressure and overcome hard things.",
+        "Your mind grows sharp and unbreakable when you feed it truth and action. Stop thinking weak, small thoughts. Learn hard skills and sharpen yourself every single day.",
+        "Walk through the world with calm, quiet confidence. Step boldly out of your comfort zone, because real strength only grows when life gets heavy.",
+        "Trust your preparation, stand firm in your strength, and never doubt what you can build. Believe in yourself."
+      ]
+    },
+    {
+      theme: "Do Not Waste Time",
+      paragraphs: [
+        "Time is the most valuable asset you will ever own. Once a single minute is gone, no amount of money in the world can ever buy it back. Treat every hour like pure gold.",
+        "Cut out the bad habits that quietly steal your life away. Mindless scrolling keeps your mind weak and your hands empty. Use your quiet hours to build your body and mind.",
+        "Plan your day with clear priorities before the morning even begins. Wake up early, attack your work, and live with strict discipline.",
+        "Guard every hour like your life depends on it, because it truly does. Do not waste time."
+      ]
+    },
+    {
+      theme: "Build Your Mind",
+      paragraphs: [
+        "Your mind is your sharpest weapon in every battle. Train it daily with hard work, deep reading, and strict control over your emotions and impulses.",
+        "Keep your mind clean from gossip, petty arguments, and useless drama. Whatever you feed your attention to will eventually shape your entire life.",
+        "Master your anger before it masters you and destroys your peace. Anyone can lose their temper, but staying calm under heavy fire is true power.",
+        "Train your thoughts to serve your goals instead of your fears. Build your mind."
+      ]
+    },
+    {
+      theme: "Strong Character",
+      paragraphs: [
+        "Who you truly are is revealed when life gets rough. Being good when everything goes your way is easy; standing firm and honest inside a storm is real strength.",
+        "Always speak the truth and honor every promise you make. When people know your word is unbreakable iron, you earn a deep respect that lasts forever.",
+        "Carry yourself with quiet dignity and self-respect. You never need to brag or shout for attention; let your solid work and upright character speak.",
+        "Protect your honor at all costs and never sell your principles for quick gain. Strong character."
+      ]
+    },
+    {
+      theme: "Quiet Strength",
+      paragraphs: [
+        "Real power never needs to make noise. Listen far more than you speak. Silence gives you space to observe clearly, think deeply, and make smart moves.",
+        "Build your skills and your empire in private without begging for praise from anyone. Work quietly in the shadows and let your results shine in broad daylight.",
+        "Remain steady and peaceful when everyone around you panics. Take a slow breath, keep your composure, and make wise decisions under pressure.",
+        "Speak less, observe more, and let your calm presence command the room. Quiet strength."
+      ]
+    },
+    {
+      theme: "Do Your Duty",
+      paragraphs: [
+        "Duty means doing what is right even when you feel exhausted or unmotivated. Real honor is forged by fulfilling your responsibilities no matter how you feel.",
+        "Moods and emotions change every single hour, but your duty remains constant. Rise above your temporary feelings and complete your daily work with pride.",
+        "There is a deep, unmatched satisfaction in a hard job done well. When you take care of your responsibilities without complaining, you build an unshakable life.",
+        "Show up every single day, carry your weight, and finish what is required of you. Do your duty."
+      ]
+    },
+    {
+      theme: "Master Yourself",
+      paragraphs: [
+        "Before you ever try to fix the world around you, learn to govern yourself. Master your physical habits, control your tongue, and build rock-solid daily routines.",
+        "Say no to cheap, instant pleasure in exchange for long-term strength and freedom. Controlling your own desires is the highest form of power any person can reach.",
+        "Take 100% responsibility for your direction and your habits. When you have complete command over your own actions, nothing outside can ever hold you back.",
+        "Conquer your own weaknesses first and nobody on earth can defeat you. Master yourself."
+      ]
+    },
+    {
+      theme: "Embrace Pain",
+      paragraphs: [
+        "Hard seasons are not your enemy; they are your greatest teacher. Struggle burns away weakness, kills arrogance, and makes your spirit tough as steel.",
+        "Do not run away from difficult tasks or uncomfortable conversations. Step straight into the heat, because real strength is only born through heavy resistance.",
+        "When you learn to endure hard work with patience and grit, small daily troubles will never shake you again. You become truly unbreakable.",
+        "Welcome the struggle, absorb the lesson, and let the pressure forge you into steel. Embrace pain."
+      ]
+    },
+    {
+      theme: "Clear Goals",
+      paragraphs: [
+        "A life without clear direction is like walking blindfolded in the dark. Decide exactly what you want, lock your mind onto it, and go earn it.",
+        "Write your targets down clearly and break them into small, daily battles. Attack one focused task at a time with everything you have got.",
+        "Keep your eyes locked firmly on your main objective. Ignore the noise, ignore the doubters, and keep marching forward step by step every single day.",
+        "Know your target, commit completely, and refuse to drift through life without purpose. Clear goals."
+      ]
+    },
+    {
+      theme: "Continuous Growth",
+      paragraphs: [
+        "Never allow yourself to grow lazy or complacent. Standing still in life is just falling behind in slow motion. Improve your mind, body, and character every single day.",
+        "Learn valuable new skills, study real wisdom, and keep your body strong and ready. Constant forward movement brings fresh energy and purpose into your life.",
+        "Measure yourself only against the person you were yesterday. As long as you get just 1% stronger and sharper every single day, you are winning.",
+        "Outgrow your old limits and become stronger every single week of the year. Continuous growth."
+      ]
+    },
+    {
+      theme: "Unshakable Peace",
+      paragraphs: [
+        "Build a calm, steady heart that outside chaos cannot disturb. You cannot control what happens in the world, but you always control how you respond.",
+        "Stop wasting your precious mental energy on petty arguments and foolish people. Save your strength for the work and people that truly matter.",
+        "True peace comes from hard work, clean living, and an honest conscience. When your heart is clear and your duty is done, deep rest follows naturally.",
+        "Guard your inner calm fiercely and never hand your peace over to outside chaos. Unshakable peace."
+      ]
+    },
+    {
+      theme: "Be The Example",
+      paragraphs: [
+        "Stand as a solid pillar of strength and truth for your family and those around you. Lead through consistent daily action rather than long, empty speeches.",
+        "Set high, uncompromising standards for your health, your work ethic, and your discipline. Show people through your life what a reliable person looks like.",
+        "When others witness your steady effort and quiet integrity, they will naturally rise higher too. Make your name and your family proud.",
+        "Live in a way that inspires others without you ever needing to say a word. Be the example."
+      ]
+    },
+    {
+      theme: "Overcome Fear",
+      paragraphs: [
+        "Fear is nothing more than a shadow inside your own thoughts. Walk directly toward the very thing that scares you, and watch that shadow disappear.",
+        "Real courage does not mean feeling zero fear before a battle. Courage means doing what is right even when your hands shake and your heart races. Move forward anyway.",
+        "Every single time you face fear with calm patience, you gain permanent strength. Step boldly out of your comfort zone and claim your growth.",
+        "Walk straight through the fire and watch your fear turn into pure strength. Overcome fear."
+      ]
+    },
+    {
+      theme: "Be Grateful",
+      paragraphs: [
+        "Be deeply thankful for your health, your strength, and a brand new morning. Millions of people did not get the chance to wake up today. Honor this gift.",
+        "Gratitude clears away mental fog and sharpens your focus. Stop complaining about what you lack, and use everything currently in your hands to win.",
+        "Begin every single morning with a thankful, grounded heart. Live with honesty, work with pride, and leave a strong, clean name behind you.",
+        "Appreciate what you have today while working hard for everything ahead. Be grateful."
+      ]
+    },
+    {
+      theme: "Control Your Habits",
+      paragraphs: [
+        "Your daily habits quietly decide your entire future long before you see the results. Small lazy choices compound into failure, while small disciplined habits build greatness.",
+        "Pay close attention to what you do every single morning and every single night. Replace weak routines with strong actions that sharpen your body and mind.",
+        "Motivation will always fade when life gets busy, but solid habits carry you through any storm. Build routines you can trust on your hardest days.",
+        "Win your daily routine and you will win your entire life. Control your habits."
+      ]
+    },
+    {
+      theme: "No Shortcuts",
+      paragraphs: [
+        "There is no easy back door to real strength, real skill, or real respect. Every shortcut you try to take today will only cost you twice as much tomorrow.",
+        "Respect the process and put in the full hours required to master your craft. Struggle is the price of admission for anything worth having in life.",
+        "Do not envy people who look like they won overnight without effort. Build your foundation brick by brick so nothing can ever knock it down.",
+        "Earn every single inch of your progress through honest sweat and patience. No shortcuts."
+      ]
+    },
+    {
+      theme: "Keep Your Word",
+      paragraphs: [
+        "Never make promises lightly just to please people in the moment. Think carefully before you speak, and once you commit, follow through no matter what it costs.",
+        "The most important promises you will ever make are the ones you make to yourself. When you keep your word to yourself, your self-confidence becomes unbreakable.",
+        "Be the rare person whose handshake means more than a written contract. Reliability and honesty will open doors that talent alone never could.",
+        "Let your word be as solid as stone and never break a promise to yourself. Keep your word."
+      ]
+    }
+  ];
+
+  const wrapWords = (text) => {
+    return text.split(/\.\s*/).filter(s => s.trim().length > 0).map(sentence => {
+      const cleanSentence = sentence.trim().replace(/-/g, '<span class="st-hyphen">-</span>');
+      return `<span class="hi">${cleanSentence}.</span> `;
+    }).join("");
+  };
+
+  const updateClockAndStats = () => {
+    try {
+      const now = new Date();
+      const dayEl = document.getElementById("d0");
+      if (dayEl) {
+        dayEl.textContent = now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+      }
+      const dateEl = document.getElementById("t0");
+      if (dateEl) {
+        dateEl.textContent = `${now.toLocaleDateString("en-US", { month: "long" }).toUpperCase()} ${now.toLocaleDateString("en-US", { day: "2-digit" })} / ${now.getFullYear()}`;
+      }
+    } catch (err) {
+      console.error("Clock update error:", err);
+    }
+  };
+
+  const init = () => {
+    try {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start + (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000;
+      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      const dayCounterEl = document.getElementById("day-counter");
+      if (dayCounterEl) {
+        dayCounterEl.textContent = `DAY ${dayOfYear}`;
+      }
+
+      const currentTopic = dailyThemes[dayOfYear % dailyThemes.length];
+      
+      const headingEl = document.getElementById("h0");
+      if (headingEl) {
+        headingEl.textContent = currentTopic.theme;
+      }
+      
+      const mainArticleEl = document.getElementById("m0");
+      if (mainArticleEl) {
+        mainArticleEl.innerHTML = currentTopic.paragraphs.map((paragraph, index) => {
+          const indentClass = index % 2 === 0 ? " zi" : "";
+          return `<div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight${indentClass}">${wrapWords(paragraph)}</p></div>`;
+        }).join("");
+      }
+
+      updateClockAndStats();
+      
+      const animatedEls = document.querySelectorAll(".z1");
+      if ("IntersectionObserver" in window) {
+        const generalObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("za");
+            }
+          });
+        }, { threshold: 0.05 });
+        animatedEls.forEach(el => generalObserver.observe(el));
+      } else {
+        animatedEls.forEach(el => el.classList.add("za"));
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll("section .z1").forEach(el => el.classList.add("za"));
+      }, 150);
+    } catch (err) {
+      console.error("Initialization error:", err);
+      document.querySelectorAll(".z1").forEach(el => el.classList.add("za"));
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    const s = window.scrollY;
+    const navEl = document.getElementById("n0");
+    if (navEl) navEl.classList.toggle("zs", s > 10);
+    const sdEl = document.getElementById("sd");
+    if (sdEl) sdEl.style.opacity = s > 20 ? "0" : "1";
+  }, { passive: true });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      init();
+      setInterval(updateClockAndStats, 1000);
+    });
+  } else {
+    init();
+    setInterval(updateClockAndStats, 1000);
+  }
+})();
+</script>
+</body>
+</html>
