@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0">
 <meta name="theme-color" content="#000000">
-<title>Salman Faris</title>
+<title>salmanfaris.com</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="description" content="Forge an unbreakable mind. Be a man of your word. Don't waste time. Stay disciplined. Stay focused. This is the way.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P37159WTH1"></script>
@@ -15,7 +15,6 @@
   gtag('config', 'G-P37159WTH1');
 </script>
 
-<meta name="description" content="Forge an unbreakable mind. Be a man of your word. Don't waste time. Stay disciplined. Stay focused. This is the way.">
 <meta name="author" content="Salman Faris">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +45,7 @@ body {
   color: #d1d1d1; 
   font-family: 'Inter', sans-serif;
   font-weight: 500;
-  font-smoothing: antialiased; 
+  -webkit-font-smoothing: antialiased; 
   min-height: 100vh;
   overflow-x: hidden; 
   -webkit-overflow-scrolling: touch; 
@@ -63,7 +62,7 @@ body {
 }
 
 .z0{transition:background-color .4s,backdrop-filter .4s,border-color .4s}
-.z0.zs{background-color:rgba(0,0,0,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08)}
+.z0.zs{background-color:rgba(0,0,0,.45);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.06)}
 .z1{opacity:0;transform:translateY(40px);filter:blur(15px);transition:all 1.8s cubic-bezier(.16,1,.3,1)}
 .z1.za{opacity:1;transform:none;filter:blur(0)}
 
@@ -79,32 +78,19 @@ body {
 
 .hi{color:#fff;display:inline-block}
 
-.quote-container { width: 100%; max-width: 90vw; margin: 0 auto; text-align: center; }
-.quote-line { font-family: 'Inter', sans-serif; font-size: clamp(12px, 3.8vw, 17px); font-weight: 400; line-height: 1.5; color: #ffffff; opacity: 0.9; margin: 0; }
-.quote-stats { 
-  font-family: 'Inter', sans-serif; 
-  font-size: clamp(10px, 3vw, 14px); 
-  color: #ffffff; 
-  opacity: 0.5; 
-  margin-top: 10px; 
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-  -webkit-font-feature-settings: "tnum";
-}
-
-.quote-wrapper { padding-top: 100px; padding-bottom: 60px; }
-footer { padding-top: 10px; padding-bottom: 40px; position: relative; }
+footer { padding-top: 80px; padding-bottom: 48px; position: relative; }
 </style>
 </head>
 <body oncontextmenu="return false;">
 
+<!-- Top Navigation Bar -->
 <nav id="n0" class="z0 fixed top-0 w-full z-50 py-4 px-8 flex justify-between items-center border-b border-transparent">
   <div id="d0" class="zd text-[10px] uppercase tracking-[0.4em] font-f2 font-medium">MONDAY</div>
   <div id="t0" class="text-[10px] uppercase tracking-[0.4em] text-white/80 font-f2 font-medium">LOADING...</div>
 </nav>
 
 <main class="relative w-full">
+  <!-- Hero Section -->
   <section class="h-screen flex flex-col items-center justify-center px-6 relative z-10">
     <div class="text-center flex-grow flex flex-col justify-center items-center">
       <!-- Medium Day label matching top-left weekday font weight -->
@@ -118,25 +104,18 @@ footer { padding-top: 10px; padding-bottom: 40px; position: relative; }
     </div>
   </section>
 
+  <!-- Main Content Article -->
   <article id="m0" class="max-w-screen-2xl mx-auto px-6 pt-40 pb-20 relative z-10 space-y-72"></article>
-
-  <section class="relative z-10">
-    <div class="z1 text-center px-6 quote-wrapper">
-        <div class="quote-container">
-            <p class="quote-line">You only have 1,440 minutes every day,</p>
-            <p class="quote-line">do not let a single one go to waste.</p>
-            <p id="live-stats" class="quote-stats"></p>
-        </div>
-    </div>
-  </section>
 </main>
 
+<!-- Minimalist Sign-off Footer -->
 <footer class="w-full flex justify-center px-6 relative z-10 z1">
   <div class="text-[9px] uppercase tracking-[0.8em] font-f2 text-white font-medium opacity-30">BY SALMAN FARIS</div>
 </footer>
 
 <script>
 (function(){
+  // Curated daily discipline and mindset themes
   const dailyThemes = [
     {
       theme: 'Be Relentless',
@@ -305,9 +284,106 @@ footer { padding-top: 10px; padding-bottom: 40px; position: relative; }
         "Being thankful gives you clarity. Stop complaining about what you do not have, and use what you have today to win.",
         "Start every morning with a thankful heart. Live honestly, work hard, and leave a good name behind you."
       ]
+    },
+    {
+      theme: 'Never Settle',
+      paragraphs: [
+        "Comfort is a slow trap. The moment you feel satisfied with average results, you stop growing. You were made for much more than just getting by.",
+        "Do not lower your standards to fit in with lazy people. Raise your effort, demand excellence from yourself, and keep pushing your limits.",
+        "Be thankful for how far you have come, but never get comfortable where you are. Stay hungry, keep building, and never settle."
+      ]
+    },
+    {
+      theme: 'Keep Moving Forward',
+      paragraphs: [
+        "Life will hit you hard. Bad days will come, plans will fail, and people will let you down. None of that gives you a reason to stop.",
+        "Do not waste energy crying over yesterday. Learn the lesson, wipe the dust off your clothes, and take the next step.",
+        "Even slow progress is still progress. As long as you refuse to stand still, nothing can defeat you. Keep moving forward."
+      ]
+    },
+    {
+      theme: 'Own Your Life',
+      paragraphs: [
+        "Stop blaming your past, your luck, or other people. The moment you blame someone else, you give away your power to change.",
+        "Look in the mirror and accept full responsibility for where you stand today. Hard truth is the first step toward real freedom.",
+        "Nobody else has to live with your regrets. Take control of your habits, fix your mistakes, and own your life."
+      ]
+    },
+    {
+      theme: 'Earn Respect',
+      paragraphs: [
+        "Respect is never given for free, and you cannot buy it with loud words. You earn it through sweat, honesty, and daily discipline.",
+        "Show up on time, do the hardest jobs without complaining, and always keep your promises. People trust what you do, not what you say.",
+        "Live by a strict code even when it costs you. When your actions match your words, you earn respect that lasts."
+      ]
+    },
+    {
+      theme: 'Outwork Everyone',
+      paragraphs: [
+        "Talent means nothing if you are lazy. A hungry person with average talent will always beat a gifted person who sleeps in.",
+        "While others waste their nights on screens and cheap comfort, put your head down and sharpen your skills.",
+        "Let your work ethic scare your competition. Show up early, stay late, and outwork everyone."
+      ]
+    },
+    {
+      theme: 'Protect Your Peace',
+      paragraphs: [
+        "Not every fight deserves your energy. Foolish people love drama because they have nothing meaningful to build.",
+        "Walk away from pointless arguments, toxic habits, and noisy crowds. Guard your mind like a fortress.",
+        "Keep your circle small, your goals clear, and your heart steady. Protect your peace."
+      ]
+    },
+    {
+      theme: 'Stay Ready',
+      paragraphs: [
+        "You do not get ready when the storm arrives. You prepare every single day while the sun is still shining.",
+        "Train your body, sharpen your mind, and save your strength before you need it. Luck only favors the prepared.",
+        "When life tests you without warning, you will not panic. Stay ready."
+      ]
+    },
+    {
+      theme: 'Build In Silence',
+      paragraphs: [
+        "Stop telling everyone your plans. Talking gives you fake satisfaction before you have done any real work.",
+        "Keep your head down, lock in on your goals, and let your sweat do the talking in private.",
+        "Surprise people with your results, not your promises. Build in silence."
+      ]
+    },
+    {
+      theme: 'Stand Tall',
+      paragraphs: [
+        "Hard seasons are designed to test your backbone. Anyone can smile when life is smooth and easy.",
+        "When pressure hits from every side, plant your feet, keep your chin up, and refuse to bend.",
+        "Storms never last forever, but strong people do. Stand tall."
+      ]
+    },
+    {
+      theme: 'Control Your Habits',
+      paragraphs: [
+        "Your future is hidden inside your daily routine. Small actions repeated every single day decide whether you win or lose.",
+        "Cut out the weak habits that drain your energy and steal your time. Replace them with hard work, clean focus, and discipline.",
+        "First you build your habits, and then your habits build you. Control your habits."
+      ]
+    },
+    {
+      theme: 'No Shortcuts',
+      paragraphs: [
+        "There is no easy elevator to real success. Anyone promising fast results without hard work is selling you a lie.",
+        "Every strong man paid the full price in sweat, early mornings, and lonely hours of effort.",
+        "Respect the grind, put in the work every single day, and take no shortcuts."
+      ]
+    },
+    {
+      theme: 'Keep Your Word',
+      paragraphs: [
+        "A man is only as strong as his word. If you say you will do something, make sure it gets done no matter how hard it gets.",
+        "Stop making promises to others and to yourself that you never keep. Every broken promise weakens your self-respect.",
+        "Let your yes mean yes and your no mean no. Always keep your word."
+      ]
     }
   ];
 
+  // Wrap individual sentences and normalize hyphens
   const wrapWords = (text) => {
     return text.split(/\.\s*/).filter(s => s.trim().length > 0).map(sentence => {
       const cleanSentence = sentence.trim().replace(/-/g, '<span class="st-hyphen">-</span>');
@@ -315,63 +391,76 @@ footer { padding-top: 10px; padding-bottom: 40px; position: relative; }
     }).join("");
   };
 
-  const updateClockAndStats = () => {
-    const now = new Date();
-    
-    // Top-left Day of the week
-    const dayName = now.toLocaleDateString("en-US", { weekday: 'long' }).toUpperCase();
-    document.getElementById("d0").textContent = dayName;
+  // Update header weekday and date
+  const updateHeaderDate = () => {
+    try {
+      const now = new Date();
+      
+      // Top-left Day of the week
+      const dayName = now.toLocaleDateString("en-US", { weekday: 'long' }).toUpperCase();
+      const d0El = document.getElementById("d0");
+      if (d0El) d0El.textContent = dayName;
 
-    // Top-right Date format
-    document.getElementById("t0").textContent = `${now.toLocaleDateString("en-US",{month:"long"}).toUpperCase()} ${now.toLocaleDateString("en-US",{day:"2-digit"})} / ${now.getFullYear()}`;
-    
-    // Time with seconds for the bottom section
-    const timeWithSeconds = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-    
-    const totalMinutesInDay = 1440;
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const remainingMinutes = totalMinutesInDay - currentMinutes;
-    const statsEl = document.getElementById('live-stats');
-    if (statsEl) { statsEl.textContent = `Time: ${timeWithSeconds} • ${remainingMinutes} minutes remaining today`; }
+      // Top-right Date format
+      const t0El = document.getElementById("t0");
+      if (t0El) {
+        t0El.textContent = `${now.toLocaleDateString("en-US",{month:"long"}).toUpperCase()} ${now.toLocaleDateString("en-US",{day:"2-digit"})} / ${now.getFullYear()}`;
+      }
+    } catch (err) {
+      console.error("Error updating header date:", err);
+    }
   };
 
+  // Initialize daily theme, day counter, and scroll reveal observer
   const init = () => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 0);
-    const diff = now - start + (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000;
-    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+    try {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start + (start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000;
+      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-    // Set simple "DAY X" label dynamically
-    document.getElementById("day-counter").textContent = `DAY ${dayOfYear}`;
+      // Set simple "DAY X" label dynamically
+      const dayCounterEl = document.getElementById("day-counter");
+      if (dayCounterEl) dayCounterEl.textContent = `DAY ${dayOfYear}`;
 
-    const currentTopic = dailyThemes[dayOfYear % dailyThemes.length];
-    
-    // Set clean heading
-    document.getElementById("h0").textContent = currentTopic.theme;
-    
-    // Render content paragraphs with large font sizes and bold Inter styling
-    document.getElementById("m0").innerHTML = `
-      <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight zi">${wrapWords(currentTopic.paragraphs[0])}</p></div>
-      <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight">${wrapWords(currentTopic.paragraphs[1])}</p></div>
-      <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight zi">${wrapWords(currentTopic.paragraphs[2])}</p></div>
-    `;
-    updateClockAndStats();
-    
-    const generalObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("za"); });
-    }, { threshold: 0.05 });
-    document.querySelectorAll(".z1").forEach(el => generalObserver.observe(el));
+      const currentTopic = dailyThemes[dayOfYear % dailyThemes.length];
+      
+      // Set clean heading
+      const h0El = document.getElementById("h0");
+      if (h0El) h0El.textContent = currentTopic.theme;
+      
+      // Render content paragraphs with large font sizes and bold Inter styling
+      const m0El = document.getElementById("m0");
+      if (m0El) {
+        m0El.innerHTML = `
+          <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight zi">${wrapWords(currentTopic.paragraphs[0])}</p></div>
+          <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight">${wrapWords(currentTopic.paragraphs[1])}</p></div>
+          <div class="z1"><p class="font-f1 text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold leading-[1.2] tracking-tight zi">${wrapWords(currentTopic.paragraphs[2])}</p></div>
+        `;
+      }
+      
+      updateHeaderDate();
+      
+      const generalObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("za"); });
+      }, { threshold: 0.05 });
+      document.querySelectorAll(".z1").forEach(el => generalObserver.observe(el));
+    } catch (err) {
+      console.error("Initialization error:", err);
+    }
   };
 
   window.addEventListener("scroll", () => {
     const s = window.scrollY;
-    document.getElementById("n0").classList.toggle("zs", s > 10);
-    if(document.getElementById("sd")) document.getElementById("sd").style.opacity = s > 20 ? "0" : "1";
+    const navEl = document.getElementById("n0");
+    if (navEl) navEl.classList.toggle("zs", s > 10);
+    const sdEl = document.getElementById("sd");
+    if (sdEl) sdEl.style.opacity = s > 20 ? "0" : "1";
   }, { passive: true });
 
   window.onload = () => {
     init();
-    setInterval(updateClockAndStats, 1000);
+    setInterval(updateHeaderDate, 60000);
   };
 })();
 </script>
