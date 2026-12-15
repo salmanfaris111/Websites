@@ -618,7 +618,9 @@
             height: 100%;
             display: flex;
             align-items: center;
-            justify-content: center
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 27px;
         }
 
         .slider-text {
@@ -628,7 +630,12 @@
             opacity: .6;
             pointer-events: none;
             font-weight: 500;
-            animation: p 2s infinite
+            animation: p 2s infinite;
+            will-change: filter, opacity, transform;
+        }
+
+        .slider-text.dragging {
+            animation: none;
         }
 
         #goal-overlay .slider-text {
@@ -743,7 +750,7 @@
             <span id="x7" class="a8"></span>
             <span id="x8" class="a8"></span>
         </div>
-        <div id="x9" class="a9 editing" contenteditable="true" inputmode="numeric" style="font-size: 8vw;">65,556,665,959,295,959,595,929,929,292,959,595,922,952,915,656,655,666,666,666,622,232,882,259,558,856,708</div>
+        <div id="x9" class="a9" contenteditable="false" inputmode="numeric">0</div>
         <div id="y1" class="b1">Tap anywhere to count</div>
     </div>
     <div class="b2">
@@ -755,7 +762,7 @@
     </div>
     <div id="lock-overlay">
         <div class="slider-track">
-            <span class="slider-text">Swipe to unlock</span>
+            <span class="slider-text" id="lock-slider-text">Slide to unlock</span>
             <div class="slider-handle" id="slider-handle">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 18l6-6-6-6"></path>
@@ -765,7 +772,7 @@
     </div>
     <div id="goal-overlay">
         <div class="slider-track">
-            <span class="slider-text">Goal reached • Slide off</span>
+            <span class="slider-text" id="goal-slider-text">Goal reached • Slide off</span>
             <div class="slider-handle" id="goal-slider-handle">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 18l6-6-6-6"></path>
@@ -790,7 +797,9 @@
                 goalMenu = d.getElementById('goal-btn-menu'), hintMenu = d.getElementById('hint-btn-menu'),
                 installMenu = d.getElementById('install-btn-menu'),
                 lo = d.getElementById('lock-overlay'), sh = d.getElementById('slider-handle'),
-                go = d.getElementById('goal-overlay'), gsh = d.getElementById('goal-slider-handle');
+                lockSliderText = d.getElementById('lock-slider-text'),
+                go = d.getElementById('goal-overlay'), gsh = d.getElementById('goal-slider-handle'),
+                goalSliderText = d.getElementById('goal-slider-text');
 
             const PERMANENT_ID = 'default';
 
@@ -802,6 +811,30 @@
             let editBaselineHeight = w.visualViewport ? w.visualViewport.height : w.innerHeight;
             let keyboardDismissDebounce = null;
             let programFocusGuardUntil = 0;
+
+            // Updates progressive blur, fade, and subtle slide on slider label as handle moves right
+            function _updateSliderTextEffect(textEl, progress, isDragging) {
+                if (!textEl) return;
+                const clamped = Math.max(0, Math.min(1, progress));
+                if (isDragging) {
+                    textEl.classList.add('dragging');
+                    textEl.style.transition = 'none';
+                    const blurPx = (clamped * 10).toFixed(2);
+                    const opacity = Math.max(0, 0.72 * (1 - clamped * 1.15)).toFixed(3);
+                    const shiftX = (clamped * 14).toFixed(1);
+                    textEl.style.filter = `blur(${blurPx}px)`;
+                    textEl.style.webkitFilter = `blur(${blurPx}px)`;
+                    textEl.style.opacity = opacity;
+                    textEl.style.transform = `translateX(${shiftX}px)`;
+                } else {
+                    textEl.style.transition = 'filter 0.35s ease, -webkit-filter 0.35s ease, opacity 0.35s ease, transform 0.35s ease';
+                    textEl.style.filter = 'blur(0px)';
+                    textEl.style.webkitFilter = 'blur(0px)';
+                    textEl.style.opacity = '';
+                    textEl.style.transform = 'translateX(0px)';
+                    textEl.classList.remove('dragging');
+                }
+            }
 
             // Safely parses non-negative integers (including trillions+ / big numbers)
             function _parseBigCount(raw, fallback = 0n) {
@@ -1393,6 +1426,7 @@
                 d.body.classList.add('lockout-active');
                 gsh.style.transition = '';
                 gsh.style.transform = 'translateX(0)';
+                _updateSliderTextEffect(goalSliderText, 0, false);
                 go.classList.add('active');
             }
 
@@ -1920,6 +1954,9 @@
                 _syncSwitcherOpenState();
                 lk = true;
                 d.body.classList.add('locked');
+                sh.style.transition = '';
+                sh.style.transform = 'translateX(0)';
+                _updateSliderTextEffect(lockSliderText, 0, false);
                 lo.classList.add('active');
                 if (navigator.vibrate) navigator.vibrate(50)
             };
@@ -1960,31 +1997,71 @@
                 triggerSetGoal();
             };
 
-            let sx = 0, cx = 0;
-            sh.addEventListener('touchstart', e => {
-                sx = e.touches[0].clientX;
-                sh.style.transition = ''
-            });
+            let sx = 0, cx = 0, lDragging = false;
 
-            sh.addEventListener('touchmove', e => {
-                const dx = e.touches[0].clientX - sx,
+            function _onLockSlideStart(clientX) {
+                if (!lk) return;
+                lDragging = true;
+                sx = clientX;
+                sh.style.transition = '';
+                _updateSliderTextEffect(lockSliderText, 0, true);
+            }
+
+            function _onLockSlideMove(clientX) {
+                if (!lDragging || !lk) return;
+                const dx = clientX - sx,
                     mx = lo.offsetWidth - sh.offsetWidth - 16;
                 cx = Math.max(0, Math.min(dx, mx));
+                const progress = mx > 0 ? cx / mx : 0;
                 sh.style.transform = `translateX(${cx}px)`;
+                _updateSliderTextEffect(lockSliderText, progress, true);
                 if (cx >= mx * .98) {
+                    lDragging = false;
                     lk = false;
                     d.body.classList.remove('locked');
                     lo.classList.remove('active');
                     sh.style.transform = 'translateX(0)';
+                    _updateSliderTextEffect(lockSliderText, 0, false);
                     if (navigator.vibrate) navigator.vibrate([10, 30, 10])
                 }
-            });
+            }
 
-            sh.addEventListener('touchend', () => {
+            function _onLockSlideEnd() {
+                if (!lDragging) return;
+                lDragging = false;
                 if (lk) {
                     sh.style.transition = 'transform .4s cubic-bezier(.175,.885,.32,1.275)';
-                    sh.style.transform = 'translateX(0)'
+                    sh.style.transform = 'translateX(0)';
+                    _updateSliderTextEffect(lockSliderText, 0, false);
                 }
+            }
+
+            sh.addEventListener('touchstart', e => {
+                e.stopPropagation();
+                _onLockSlideStart(e.touches[0].clientX);
+            }, { passive: true });
+
+            sh.addEventListener('touchmove', e => {
+                e.stopPropagation();
+                _onLockSlideMove(e.touches[0].clientX);
+            }, { passive: true });
+
+            sh.addEventListener('touchend', e => {
+                e.stopPropagation();
+                _onLockSlideEnd();
+            });
+
+            sh.addEventListener('mousedown', e => {
+                e.stopPropagation();
+                _onLockSlideStart(e.clientX);
+            });
+
+            w.addEventListener('mousemove', e => {
+                if (lDragging) _onLockSlideMove(e.clientX);
+            });
+
+            w.addEventListener('mouseup', () => {
+                if (lDragging) _onLockSlideEnd();
             });
 
             let gsx = 0, gcx = 0, gDragging = false;
@@ -1997,6 +2074,7 @@
                 go.classList.remove('active');
                 gsh.style.transition = '';
                 gsh.style.transform = 'translateX(0)';
+                _updateSliderTextEffect(goalSliderText, 0, false);
                 if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
                 _w();
                 _x();
@@ -2008,13 +2086,16 @@
                 gDragging = true;
                 gsx = clientX;
                 gsh.style.transition = '';
+                _updateSliderTextEffect(goalSliderText, 0, true);
             }
 
             function _onGoalSlideMove(clientX) {
                 if (!gDragging || !isLockout) return;
                 const mx = go.offsetWidth - gsh.offsetWidth - 16;
                 gcx = Math.max(0, Math.min(clientX - gsx, mx));
+                const progress = mx > 0 ? gcx / mx : 0;
                 gsh.style.transform = `translateX(${gcx}px)`;
+                _updateSliderTextEffect(goalSliderText, progress, true);
                 if (gcx >= mx * 0.96) {
                     _completeGoalTurnOff();
                 }
@@ -2026,6 +2107,7 @@
                 if (isLockout) {
                     gsh.style.transition = 'transform .4s cubic-bezier(.175,.885,.32,1.275)';
                     gsh.style.transform = 'translateX(0)';
+                    _updateSliderTextEffect(goalSliderText, 0, false);
                 }
             }
 
