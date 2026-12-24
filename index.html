@@ -146,6 +146,7 @@
 
         #_hint_.visible {
             opacity: 0.75;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
@@ -543,7 +544,7 @@
                     _hintShowTimer = setTimeout(() => {
                         if (!_isHintDismissed) {
                             _hint.classList.add('visible');
-                            _hintTimer = setTimeout(_hideHint, 10000);
+                            _hintTimer = setTimeout(_hideHint, 7000);
                         }
                     }, 1250);
                 }
