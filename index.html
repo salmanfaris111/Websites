@@ -125,25 +125,27 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Placed at the very bottom, using the exact same opacity transition as quotes */
         #_hint_ {
             position: fixed;
-            bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+            bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%);
             font-family: 'Inter', sans-serif;
-            font-size: 12px;
+            font-size: 11px;
             color: var(--apple-muted);
             font-weight: 400;
             letter-spacing: 0.02em;
             white-space: nowrap;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.6s ease;
+            will-change: opacity;
+            transition: opacity 0.35s ease-in-out;
             z-index: 20;
         }
 
         #_hint_.visible {
-            opacity: 0.8;
+            opacity: 0.75;
         }
     </style>
 </head>
@@ -276,6 +278,7 @@
         let _autoplayTimer = null;
         let _longPressTimer = null;
         let _statusTimer = null;
+        let _hintShowTimer = null;
         let _hintTimer = null;
         let _isHintDismissed = false;
         let _isLongPress = false;
@@ -296,6 +299,10 @@
         function _hideHint() {
             if (_isHintDismissed) return;
             _isHintDismissed = true;
+            if (_hintShowTimer) {
+                clearTimeout(_hintShowTimer);
+                _hintShowTimer = null;
+            }
             if (_hintTimer) {
                 clearTimeout(_hintTimer);
                 _hintTimer = null;
@@ -530,9 +537,15 @@
 
             requestAnimationFrame(() => {
                 _mc.classList.add('v');
+                
+                // Show the bottom hint AFTER the initial 1.2s quote fade-in finishes
                 if (_hint && !_isHintDismissed) {
-                    _hint.classList.add('visible');
-                    _hintTimer = setTimeout(_hideHint, 10000);
+                    _hintShowTimer = setTimeout(() => {
+                        if (!_isHintDismissed) {
+                            _hint.classList.add('visible');
+                            _hintTimer = setTimeout(_hideHint, 10000);
+                        }
+                    }, 1250);
                 }
             });
         };
