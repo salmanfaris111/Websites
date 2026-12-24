@@ -55,7 +55,7 @@
             color: #e5e5e7;
             padding: 7px 18px;
             border-radius: 9999px;
-            font-weight: 500;
+            font-weight: 400;
             letter-spacing: 0.02em;
             pointer-events: none;
             opacity: 0;
@@ -107,22 +107,47 @@
             display: inline-block;
             will-change: opacity;
             transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
-            font-weight: 400;
+            font-weight: 300;
             letter-spacing: -0.01em;
             text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+            /* Slightly increased font size */
+            font-size: clamp(1.1rem, 2.8vw, 1.55rem);
             line-height: 1.6;
         }
 
         #_st_ {
             font-family: 'Inter', sans-serif;
-            font-size: 12px;
+            font-size: 13px;
             color: var(--apple-muted);
-            font-weight: 500;
+            font-weight: 400;
             letter-spacing: 0.02em;
             transition: opacity 0.35s ease;
             line-height: 1.6;
             font-variant-numeric: tabular-nums;
+        }
+
+        /* Placed at the very bottom, using the exact same opacity transition as quotes */
+        #_hint_ {
+            position: fixed;
+            bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: var(--apple-muted);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            will-change: opacity;
+            transition: opacity 0.35s ease-in-out;
+            z-index: 20;
+        }
+
+        #_hint_.visible {
+            opacity: 0.95;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
@@ -136,6 +161,9 @@
         <h1 id="_q_" class="opacity-0"></h1>
         <div id="_st_" class="opacity-0"></div>
     </main>
+
+    <!-- Bottom Hint -->
+    <div id="_hint_">Tap anywhere to view the next quote</div>
 
     <script>
     (function(){
@@ -252,6 +280,9 @@
         let _autoplayTimer = null;
         let _longPressTimer = null;
         let _statusTimer = null;
+        let _hintShowTimer = null;
+        let _hintTimer = null;
+        let _isHintDismissed = false;
         let _isLongPress = false;
         let _isSwipe = false;
         let _isCaseAnimating = false;
@@ -264,6 +295,24 @@
         const _st = document.getElementById('_st_');
         const _mc = document.getElementById('_mc_');
         const _apStatus = document.getElementById('_ap_status_');
+        const _hint = document.getElementById('_hint_');
+
+        // Hide bottom hint permanently once triggered
+        function _hideHint() {
+            if (_isHintDismissed) return;
+            _isHintDismissed = true;
+            if (_hintShowTimer) {
+                clearTimeout(_hintShowTimer);
+                _hintShowTimer = null;
+            }
+            if (_hintTimer) {
+                clearTimeout(_hintTimer);
+                _hintTimer = null;
+            }
+            if (_hint) {
+                _hint.classList.remove('visible');
+            }
+        }
 
         // Keep screen awake while viewing
         async function _requestWakeLock() {
@@ -400,7 +449,7 @@
                 _qx.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _qx.style.fontFamily = isUpper ? "'Roboto', sans-serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
                 _qx.style.letterSpacing = isUpper ? '0.04em' : '-0.01em';
-                _qx.style.fontWeight = '400';
+                _qx.style.fontWeight = '300';
 
                 _st.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _st.style.letterSpacing = isUpper ? '0.04em' : '0.02em';
@@ -490,6 +539,16 @@
 
             requestAnimationFrame(() => {
                 _mc.classList.add('v');
+                
+                // Show the bottom hint AFTER the initial 1.2s quote fade-in finishes
+                if (_hint && !_isHintDismissed) {
+                    _hintShowTimer = setTimeout(() => {
+                        if (!_isHintDismissed) {
+                            _hint.classList.add('visible');
+                            _hintTimer = setTimeout(_hideHint, 7000);
+                        }
+                    }, 1250);
+                }
             });
         };
 
@@ -550,6 +609,7 @@
 
         document.addEventListener('touchstart', (e) => {
             _requestWakeLock();
+            _hideHint();
             _startPress(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
@@ -563,6 +623,7 @@
         document.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             _requestWakeLock();
+            _hideHint();
             _startPress(e.clientX, e.clientY);
         });
 
@@ -574,6 +635,7 @@
 
         document.addEventListener('click', (e) => {
             _requestWakeLock();
+            _hideHint();
             if (_isSwipe) {
                 _isSwipe = false;
                 return;
@@ -587,6 +649,7 @@
 
         document.addEventListener('keydown', (e) => {
             _requestWakeLock();
+            _hideHint();
             if (e.code === 'Space' || e.code === 'ArrowRight') {
                 _next();
             } else if (e.code === 'ArrowLeft') {
