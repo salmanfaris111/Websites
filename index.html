@@ -124,6 +124,27 @@
             line-height: 1.6;
             font-variant-numeric: tabular-nums;
         }
+
+        #_hint_ {
+            position: fixed;
+            bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: var(--apple-muted);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            z-index: 20;
+        }
+
+        #_hint_.visible {
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body class="relative flex flex-col h-full overflow-hidden bg-black text-white">
@@ -136,6 +157,9 @@
         <h1 id="_q_" class="opacity-0"></h1>
         <div id="_st_" class="opacity-0"></div>
     </main>
+
+    <!-- Bottom Hint -->
+    <div id="_hint_">tap anywhere to view the next quote</div>
 
     <script>
     (function(){
@@ -252,6 +276,8 @@
         let _autoplayTimer = null;
         let _longPressTimer = null;
         let _statusTimer = null;
+        let _hintTimer = null;
+        let _isHintDismissed = false;
         let _isLongPress = false;
         let _isSwipe = false;
         let _isCaseAnimating = false;
@@ -264,6 +290,20 @@
         const _st = document.getElementById('_st_');
         const _mc = document.getElementById('_mc_');
         const _apStatus = document.getElementById('_ap_status_');
+        const _hint = document.getElementById('_hint_');
+
+        // Hide bottom hint permanently once triggered
+        function _hideHint() {
+            if (_isHintDismissed) return;
+            _isHintDismissed = true;
+            if (_hintTimer) {
+                clearTimeout(_hintTimer);
+                _hintTimer = null;
+            }
+            if (_hint) {
+                _hint.classList.remove('visible');
+            }
+        }
 
         // Keep screen awake while viewing
         async function _requestWakeLock() {
@@ -490,6 +530,10 @@
 
             requestAnimationFrame(() => {
                 _mc.classList.add('v');
+                if (_hint && !_isHintDismissed) {
+                    _hint.classList.add('visible');
+                    _hintTimer = setTimeout(_hideHint, 10000);
+                }
             });
         };
 
@@ -550,6 +594,7 @@
 
         document.addEventListener('touchstart', (e) => {
             _requestWakeLock();
+            _hideHint();
             _startPress(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
@@ -563,6 +608,7 @@
         document.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             _requestWakeLock();
+            _hideHint();
             _startPress(e.clientX, e.clientY);
         });
 
@@ -574,6 +620,7 @@
 
         document.addEventListener('click', (e) => {
             _requestWakeLock();
+            _hideHint();
             if (_isSwipe) {
                 _isSwipe = false;
                 return;
@@ -587,6 +634,7 @@
 
         document.addEventListener('keydown', (e) => {
             _requestWakeLock();
+            _hideHint();
             if (e.code === 'Space' || e.code === 'ArrowRight') {
                 _next();
             } else if (e.code === 'ArrowLeft') {
