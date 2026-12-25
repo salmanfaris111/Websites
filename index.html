@@ -55,7 +55,7 @@
             color: #e5e5e7;
             padding: 7px 18px;
             border-radius: 9999px;
-            font-weight: 400;
+            font-weight: 500;
             letter-spacing: 0.02em;
             pointer-events: none;
             opacity: 0;
@@ -89,7 +89,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            max-width: 580px;
+            /* Expanded max-width so larger quotes breathe well */
+            max-width: 820px;
             width: calc(100% - 48px);
             text-align: center;
             z-index: 10;
@@ -102,23 +103,26 @@
         #_q_ {
             font-family: 'Inter', sans-serif;
             white-space: pre-wrap;
-            margin-bottom: 14px;
+            text-wrap: balance;
+            margin-bottom: 18px;
             color: #ffffff;
             display: inline-block;
             will-change: opacity;
             transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
-            font-weight: 300;
-            letter-spacing: -0.01em;
-            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            font-size: clamp(0.95rem, 2.4vw, 1.35rem);
-            line-height: 1.6;
+            /* Set font weight to 500 */
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+            /* Slightly decreased responsive font size */
+            font-size: clamp(1.05rem, 2.8vw, 1.7rem);
+            line-height: 1.45;
         }
 
         #_st_ {
             font-family: 'Inter', sans-serif;
-            font-size: 12px;
+            font-size: 14px;
             color: var(--apple-muted);
-            font-weight: 400;
+            font-weight: 500;
             letter-spacing: 0.02em;
             transition: opacity 0.35s ease;
             line-height: 1.6;
@@ -185,7 +189,7 @@
             { t: "You can't have a million dollar dream with a minimum wage work ethic." },
             { t: "A real man protects and provides." },
             { t: "Don't follow the crowd. Follow the truth." },
-            { t: "Never build your happiness on\n someone else's tears." },
+            { t: "Never build your happiness on someone else's tears." },
             { t: "Eliminate the 'tomorrow' mindset today." },
             { t: "The strongest man is he who controls his anger." },
             { t: "Be a man of your word." },
@@ -203,7 +207,7 @@
             { t: "Success is earned, not given." },
             { t: "Focus on your growth." },
             { t: "Stay Disciplined." },
-            { t: "A heart connected to Allah is\n never truly broken." },
+            { t: "A heart connected to Allah is never truly broken." },
             { t: "He who is brave is free." },
             { t: "Growth begins outside comfort zones." },
             { t: "This is the way." },
@@ -233,7 +237,7 @@
             { t: "Zero Excuses." },
             { t: "You already know what to do.\nYou just don’t like the cost." },
             { t: "The brain will invent reasons to avoid pain, even when pain is the only path forward." },
-            { t: "Every wasted year makes the\n next one heavier." },
+            { t: "Every wasted year makes the next one heavier." },
             { t: "Do it the moment you remember it." },
             { t: "Stick to the plan. Not your mood." },
             { t: "Be the change that you wish to see in the world." },
@@ -447,8 +451,9 @@
             setTimeout(() => {
                 _qx.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _qx.style.fontFamily = isUpper ? "'Roboto', sans-serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-                _qx.style.letterSpacing = isUpper ? '0.04em' : '-0.01em';
-                _qx.style.fontWeight = '300';
+                _qx.style.letterSpacing = isUpper ? '0.03em' : '-0.02em';
+                // Keep font weight at 500 across both cases
+                _qx.style.fontWeight = '500';
 
                 _st.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _st.style.letterSpacing = isUpper ? '0.04em' : '0.02em';
