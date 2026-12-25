@@ -55,7 +55,7 @@
             color: #e5e5e7;
             padding: 7px 18px;
             border-radius: 9999px;
-            font-weight: 500;
+            font-weight: 400;
             letter-spacing: 0.02em;
             pointer-events: none;
             opacity: 0;
@@ -89,10 +89,9 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            /* Expanded max-width so larger quotes breathe well */
-            max-width: 820px;
+            max-width: 680px;
             width: calc(100% - 48px);
-            text-align: center;
+            text-align: left;
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -103,26 +102,25 @@
         #_q_ {
             font-family: 'Inter', sans-serif;
             white-space: pre-wrap;
-            text-wrap: balance;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             color: #ffffff;
             display: inline-block;
+            text-align: left;
             will-change: opacity;
             transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
-            /* Medium 500 weight for crisp readability */
-            font-weight: 500;
-            letter-spacing: -0.02em;
-            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
-            /* Slightly decreased responsive font size */
-            font-size: clamp(1.05rem, 2.8vw, 1.7rem);
-            line-height: 1.45;
+            font-weight: 300;
+            letter-spacing: -0.01em;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            /* Further increased font size */
+            font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+            line-height: 1.6;
         }
 
         #_st_ {
             font-family: 'Inter', sans-serif;
             font-size: 14px;
             color: var(--apple-muted);
-            font-weight: 500;
+            font-weight: 400;
             letter-spacing: 0.02em;
             transition: opacity 0.35s ease;
             line-height: 1.6;
@@ -185,11 +183,11 @@
             { t: "Nothing changes if nothing changes." },
             { t: "Finish what you start." },
             { t: "Stay different." },
-            { t: "You only have 1,440 minutes every day,\ndon’t let a single one go to waste.", id: "t_q" },
+            { t: "You only have 1,440 minutes every day,don’t let a single one go to waste.", id: "t_q" },
             { t: "You can't have a million dollar dream with a minimum wage work ethic." },
             { t: "A real man protects and provides." },
             { t: "Don't follow the crowd. Follow the truth." },
-            { t: "Never build your happiness on someone else's tears." },
+            { t: "Never build your happiness on\n someone else's tears." },
             { t: "Eliminate the 'tomorrow' mindset today." },
             { t: "The strongest man is he who controls his anger." },
             { t: "Be a man of your word." },
@@ -207,7 +205,7 @@
             { t: "Success is earned, not given." },
             { t: "Focus on your growth." },
             { t: "Stay Disciplined." },
-            { t: "A heart connected to Allah is never truly broken." },
+            { t: "A heart connected to Allah is\n never truly broken." },
             { t: "He who is brave is free." },
             { t: "Growth begins outside comfort zones." },
             { t: "This is the way." },
@@ -237,7 +235,7 @@
             { t: "Zero Excuses." },
             { t: "You already know what to do.\nYou just don’t like the cost." },
             { t: "The brain will invent reasons to avoid pain, even when pain is the only path forward." },
-            { t: "Every wasted year makes the next one heavier." },
+            { t: "Every wasted year makes the\n next one heavier." },
             { t: "Do it the moment you remember it." },
             { t: "Stick to the plan. Not your mood." },
             { t: "Be the change that you wish to see in the world." },
@@ -451,9 +449,8 @@
             setTimeout(() => {
                 _qx.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _qx.style.fontFamily = isUpper ? "'Roboto', sans-serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-                _qx.style.letterSpacing = isUpper ? '0.03em' : '-0.02em';
-                // Consistent 500 font weight in both cases
-                _qx.style.fontWeight = '500';
+                _qx.style.letterSpacing = isUpper ? '0.04em' : '-0.01em';
+                _qx.style.fontWeight = '300';
 
                 _st.style.textTransform = isUpper ? 'uppercase' : 'none';
                 _st.style.letterSpacing = isUpper ? '0.04em' : '0.02em';
