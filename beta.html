@@ -48,7 +48,7 @@
             top: calc(1.5rem + env(safe-area-inset-top, 0px));
             left: 50%;
             transform: translate(-50%, -10px);
-            font-size: 12px;
+            font-size: 12.5px;
             background: rgba(30, 30, 35, 0.95);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
@@ -89,9 +89,9 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            max-width: 680px;
+            max-width: 610px;
             width: calc(100% - 48px);
-            text-align: left;
+            text-align: center;
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -105,50 +105,24 @@
             margin-bottom: 14px;
             color: #ffffff;
             display: inline-block;
-            text-align: left;
             will-change: opacity;
             transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
             font-weight: 300;
             letter-spacing: -0.01em;
             text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            /* Further increased font size */
-            font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+            font-size: clamp(1.02rem, 2.6vw, 1.45rem);
             line-height: 1.6;
         }
 
         #_st_ {
             font-family: 'Inter', sans-serif;
-            font-size: 14px;
+            font-size: 12.5px;
             color: var(--apple-muted);
             font-weight: 400;
             letter-spacing: 0.02em;
             transition: opacity 0.35s ease;
             line-height: 1.6;
             font-variant-numeric: tabular-nums;
-        }
-
-        /* Placed at the very bottom, using the exact same opacity transition as quotes */
-        #_hint_ {
-            position: fixed;
-            bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Inter', sans-serif;
-            font-size: 11px;
-            color: var(--apple-muted);
-            font-weight: 400;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-            pointer-events: none;
-            opacity: 0;
-            will-change: opacity;
-            transition: opacity 0.35s ease-in-out;
-            z-index: 20;
-        }
-
-        #_hint_.visible {
-            opacity: 0.95;
-            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
@@ -162,9 +136,6 @@
         <h1 id="_q_" class="opacity-0"></h1>
         <div id="_st_" class="opacity-0"></div>
     </main>
-
-    <!-- Bottom Hint -->
-    <div id="_hint_">Tap anywhere to view the next quote</div>
 
     <script>
     (function(){
@@ -183,7 +154,7 @@
             { t: "Nothing changes if nothing changes." },
             { t: "Finish what you start." },
             { t: "Stay different." },
-            { t: "You only have 1,440 minutes every day,don’t let a single one go to waste.", id: "t_q" },
+            { t: "You only have 1,440 minutes every day,\ndon’t let a single one go to waste.", id: "t_q" },
             { t: "You can't have a million dollar dream with a minimum wage work ethic." },
             { t: "A real man protects and provides." },
             { t: "Don't follow the crowd. Follow the truth." },
@@ -281,9 +252,6 @@
         let _autoplayTimer = null;
         let _longPressTimer = null;
         let _statusTimer = null;
-        let _hintShowTimer = null;
-        let _hintTimer = null;
-        let _isHintDismissed = false;
         let _isLongPress = false;
         let _isSwipe = false;
         let _isCaseAnimating = false;
@@ -296,24 +264,6 @@
         const _st = document.getElementById('_st_');
         const _mc = document.getElementById('_mc_');
         const _apStatus = document.getElementById('_ap_status_');
-        const _hint = document.getElementById('_hint_');
-
-        // Hide bottom hint permanently once triggered
-        function _hideHint() {
-            if (_isHintDismissed) return;
-            _isHintDismissed = true;
-            if (_hintShowTimer) {
-                clearTimeout(_hintShowTimer);
-                _hintShowTimer = null;
-            }
-            if (_hintTimer) {
-                clearTimeout(_hintTimer);
-                _hintTimer = null;
-            }
-            if (_hint) {
-                _hint.classList.remove('visible');
-            }
-        }
 
         // Keep screen awake while viewing
         async function _requestWakeLock() {
@@ -540,16 +490,6 @@
 
             requestAnimationFrame(() => {
                 _mc.classList.add('v');
-                
-                // Show the bottom hint AFTER the initial 1.2s quote fade-in finishes
-                if (_hint && !_isHintDismissed) {
-                    _hintShowTimer = setTimeout(() => {
-                        if (!_isHintDismissed) {
-                            _hint.classList.add('visible');
-                            _hintTimer = setTimeout(_hideHint, 7000);
-                        }
-                    }, 1250);
-                }
             });
         };
 
@@ -610,7 +550,6 @@
 
         document.addEventListener('touchstart', (e) => {
             _requestWakeLock();
-            _hideHint();
             _startPress(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
@@ -624,7 +563,6 @@
         document.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             _requestWakeLock();
-            _hideHint();
             _startPress(e.clientX, e.clientY);
         });
 
@@ -636,7 +574,6 @@
 
         document.addEventListener('click', (e) => {
             _requestWakeLock();
-            _hideHint();
             if (_isSwipe) {
                 _isSwipe = false;
                 return;
@@ -650,7 +587,6 @@
 
         document.addEventListener('keydown', (e) => {
             _requestWakeLock();
-            _hideHint();
             if (e.code === 'Space' || e.code === 'ArrowRight') {
                 _next();
             } else if (e.code === 'ArrowLeft') {
