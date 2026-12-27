@@ -21,7 +21,7 @@
     <meta name="msapplication-navbutton-color" content="#000000">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -107,7 +107,7 @@
             display: inline-block;
             text-align: left;
             will-change: opacity;
-            transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
+            transition: opacity 0.35s ease-in-out;
             font-weight: 300;
             letter-spacing: -0.01em;
             text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
@@ -285,7 +285,6 @@
         let _isHintDismissed = false;
         let _isLongPress = false;
         let _isSwipe = false;
-        let _isCaseAnimating = false;
         let _startX = 0;
         let _startY = 0;
         let _lastX = 0;
@@ -427,50 +426,6 @@
             }, 350);
         }
 
-        // Toggle between Uppercase and standard case
-        function _setCase(isUpper) {
-            if (_isCaseAnimating) return;
-
-            const isCurrentUpper = _qx.style.textTransform === 'uppercase';
-            if (isUpper === isCurrentUpper) return;
-
-            _isCaseAnimating = true;
-
-            _qx.style.transition = 'opacity 0.35s ease-in-out';
-            _qx.style.opacity = '0';
-
-            const hasSubtitle = !_st.classList.contains('opacity-0') && _st.innerHTML !== "";
-            if (hasSubtitle) {
-                _st.style.transition = 'opacity 0.35s ease-in-out';
-                _st.style.opacity = '0';
-            }
-
-            setTimeout(() => {
-                _qx.style.textTransform = isUpper ? 'uppercase' : 'none';
-                _qx.style.fontFamily = isUpper ? "'Roboto', sans-serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
-                _qx.style.letterSpacing = isUpper ? '0.04em' : '-0.01em';
-                _qx.style.fontWeight = '300';
-
-                _st.style.textTransform = isUpper ? 'uppercase' : 'none';
-                _st.style.letterSpacing = isUpper ? '0.04em' : '0.02em';
-
-                requestAnimationFrame(() => {
-                    _qx.style.transition = 'opacity 0.35s ease-in-out';
-                    _qx.style.opacity = '1';
-                    if (hasSubtitle) {
-                        _st.style.transition = 'opacity 0.35s ease-in-out';
-                        _st.style.opacity = '';
-                    }
-                });
-
-                setTimeout(() => {
-                    _isCaseAnimating = false;
-                }, 350);
-            }, 350);
-
-            _showStatus(isUpper ? "Uppercase" : "Lowercase");
-        }
-
         function _startAutoplay() {
             if (_autoplayTimer) clearInterval(_autoplayTimer);
             _autoplayTimer = setInterval(() => {
@@ -596,14 +551,6 @@
                 } else {
                     _next();
                 }
-            } 
-            else if (absY > 50 && absY > absX * 1.2) {
-                _isSwipe = true;
-                if (dy < 0) {
-                    _setCase(true);
-                } else {
-                    _setCase(false);
-                }
             }
         }
 
@@ -657,10 +604,6 @@
                     _prev();
                     _showStatus("Previous Quote");
                 }
-            } else if (e.code === 'ArrowUp') {
-                _setCase(true);
-            } else if (e.code === 'ArrowDown') {
-                _setCase(false);
             }
         });
 
