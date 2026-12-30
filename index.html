@@ -21,7 +21,7 @@
     <meta name="msapplication-navbutton-color" content="#000000">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -48,7 +48,7 @@
             top: calc(1.5rem + env(safe-area-inset-top, 0px));
             left: 50%;
             transform: translate(-50%, -10px);
-            font-size: 12px;
+            font-size: 12.5px;
             background: rgba(30, 30, 35, 0.95);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
@@ -89,9 +89,9 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            max-width: 680px;
+            max-width: 610px;
             width: calc(100% - 48px);
-            text-align: left;
+            text-align: center;
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -105,50 +105,24 @@
             margin-bottom: 14px;
             color: #ffffff;
             display: inline-block;
-            text-align: left;
             will-change: opacity;
-            transition: opacity 0.35s ease-in-out;
+            transition: opacity 0.35s ease-in-out, font-family 0.35s ease;
             font-weight: 300;
             letter-spacing: -0.01em;
             text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-            /* Further increased font size */
-            font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+            font-size: clamp(1.02rem, 2.6vw, 1.45rem);
             line-height: 1.6;
         }
 
         #_st_ {
             font-family: 'Inter', sans-serif;
-            font-size: 14px;
+            font-size: 12.5px;
             color: var(--apple-muted);
             font-weight: 400;
             letter-spacing: 0.02em;
             transition: opacity 0.35s ease;
             line-height: 1.6;
             font-variant-numeric: tabular-nums;
-        }
-
-        /* Placed at the very bottom, using the exact same opacity transition as quotes */
-        #_hint_ {
-            position: fixed;
-            bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'Inter', sans-serif;
-            font-size: 11px;
-            color: var(--apple-muted);
-            font-weight: 400;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-            pointer-events: none;
-            opacity: 0;
-            will-change: opacity;
-            transition: opacity 0.35s ease-in-out;
-            z-index: 20;
-        }
-
-        #_hint_.visible {
-            opacity: 0.95;
-            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
 </head>
@@ -162,9 +136,6 @@
         <h1 id="_q_" class="opacity-0"></h1>
         <div id="_st_" class="opacity-0"></div>
     </main>
-
-    <!-- Bottom Hint -->
-    <div id="_hint_">Tap anywhere to view the next quote</div>
 
     <script>
     (function(){
@@ -183,7 +154,7 @@
             { t: "Nothing changes if nothing changes." },
             { t: "Finish what you start." },
             { t: "Stay different." },
-            { t: "You only have 1,440 minutes every day,don’t let a single one go to waste.", id: "t_q" },
+            { t: "You only have 1,440 minutes every day,\ndon’t let a single one go to waste.", id: "t_q" },
             { t: "You can't have a million dollar dream with a minimum wage work ethic." },
             { t: "A real man protects and provides." },
             { t: "Don't follow the crowd. Follow the truth." },
@@ -196,7 +167,7 @@
             { t: "Time waits for no one." },
             { t: "Quality over quantity in everything." },
             { t: "Knowledge without action is useless." },
-            { t: "Fear God. Not people." },
+            { t: "Fear Allah. Not people." },
             { t: "Live with purpose." },
             { t: "Never Settle." },
             { t: "A real man protects those who are vulnerable." },
@@ -205,6 +176,7 @@
             { t: "Success is earned, not given." },
             { t: "Focus on your growth." },
             { t: "Stay Disciplined." },
+            { t: "A heart connected to Allah is\n never truly broken." },
             { t: "He who is brave is free." },
             { t: "Growth begins outside comfort zones." },
             { t: "This is the way." },
@@ -221,11 +193,12 @@
             { t: "Every day counts." },
             { t: "Habits decide outcomes." },
             { t: "Growth requires discomfort." },
-            { t: "Sweat more in practice.\nBleed less in war." },
+            { t: "Sweat more in practice. Bleed less in war." },
             { t: "Do it scared.\nDo it tired.\nDo it anyway." },
             { t: "When you feel like nothing is going your way, look at a person breaking a rock. They can hit a big rock 100 times and it won't even move. But on the 101st hit, it suddenly breaks into two pieces. It wasn't just that last hit that broke it,it was the result of all the hits that happened before it." },
             { t: "It always seems impossible until it's done." },
             { t: "Feel the fear and do it anyway." },
+            { t: "Prepare for death, for it does not wait for your readiness." },
             { t: "Focus is a superpower in a distracted world." },
             { t: "Weakness leaves when discipline enters." },
             { t: "Strength is built through patience." },
@@ -233,17 +206,19 @@
             { t: "Zero Excuses." },
             { t: "You already know what to do.\nYou just don’t like the cost." },
             { t: "The brain will invent reasons to avoid pain, even when pain is the only path forward." },
-            { t: "Every wasted year makes the next one heavier." },
+            { t: "Every wasted year makes the\n next one heavier." },
             { t: "Do it the moment you remember it." },
             { t: "Stick to the plan. Not your mood." },
             { t: "Be the change that you wish to see in the world." },
             { t: "5,4,3,2,1. Act Now." },
-            { t: "Indeed Satan is ever, to mankind,\na clear enemy.\n[Qur'an 17:53]"},
+            { t: "Indeed Shaitan is ever, to mankind,\na clear enemy.\n[Qur'an 17:53]"},
             { t: "People are asleep, and when they die, they awaken." },
             { t: "Prophet Muhammad ﷺ said:\nThere are two blessings that many people are deceived into losing: health and free time.\n[Sahih al-Bukhari 6412]" },
             { t: "Prophet Muhammad ﷺ said:\nMake things easy for the people, and do not make it difficult for them.\n[Sahih al-Bukhari 6125]" },
             { t: "Prophet Muhammad ﷺ said:\nDo good deeds properly, sincerely and moderately.\n[Sahih al-Bukhari 6464]" },
             { t: "Prophet Muhammad ﷺ said:\nSpeak good or remain silent.\n[Riyad as-Salihin 1511]" },
+            { t: "Prophet Muhammad ﷺ said:\nThe most beloved deed to Allah is the most regular and constant even if it were little.\n[Sahih al-Bukhari 6464]" },
+            { t: "Death is not the end of life; it is the beginning of a life that never ends." },
             { t: "Character is who you are when no one is watching." },
             { t: "Keep moving forward." },
             { t: "If not now, Then when?" },
@@ -277,11 +252,9 @@
         let _autoplayTimer = null;
         let _longPressTimer = null;
         let _statusTimer = null;
-        let _hintShowTimer = null;
-        let _hintTimer = null;
-        let _isHintDismissed = false;
         let _isLongPress = false;
         let _isSwipe = false;
+        let _isCaseAnimating = false;
         let _startX = 0;
         let _startY = 0;
         let _lastX = 0;
@@ -291,24 +264,6 @@
         const _st = document.getElementById('_st_');
         const _mc = document.getElementById('_mc_');
         const _apStatus = document.getElementById('_ap_status_');
-        const _hint = document.getElementById('_hint_');
-
-        // Hide bottom hint permanently once triggered
-        function _hideHint() {
-            if (_isHintDismissed) return;
-            _isHintDismissed = true;
-            if (_hintShowTimer) {
-                clearTimeout(_hintShowTimer);
-                _hintShowTimer = null;
-            }
-            if (_hintTimer) {
-                clearTimeout(_hintTimer);
-                _hintTimer = null;
-            }
-            if (_hint) {
-                _hint.classList.remove('visible');
-            }
-        }
 
         // Keep screen awake while viewing
         async function _requestWakeLock() {
@@ -423,6 +378,50 @@
             }, 350);
         }
 
+        // Toggle between Uppercase and standard case
+        function _setCase(isUpper) {
+            if (_isCaseAnimating) return;
+
+            const isCurrentUpper = _qx.style.textTransform === 'uppercase';
+            if (isUpper === isCurrentUpper) return;
+
+            _isCaseAnimating = true;
+
+            _qx.style.transition = 'opacity 0.35s ease-in-out';
+            _qx.style.opacity = '0';
+
+            const hasSubtitle = !_st.classList.contains('opacity-0') && _st.innerHTML !== "";
+            if (hasSubtitle) {
+                _st.style.transition = 'opacity 0.35s ease-in-out';
+                _st.style.opacity = '0';
+            }
+
+            setTimeout(() => {
+                _qx.style.textTransform = isUpper ? 'uppercase' : 'none';
+                _qx.style.fontFamily = isUpper ? "'Roboto', sans-serif" : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+                _qx.style.letterSpacing = isUpper ? '0.04em' : '-0.01em';
+                _qx.style.fontWeight = '300';
+
+                _st.style.textTransform = isUpper ? 'uppercase' : 'none';
+                _st.style.letterSpacing = isUpper ? '0.04em' : '0.02em';
+
+                requestAnimationFrame(() => {
+                    _qx.style.transition = 'opacity 0.35s ease-in-out';
+                    _qx.style.opacity = '1';
+                    if (hasSubtitle) {
+                        _st.style.transition = 'opacity 0.35s ease-in-out';
+                        _st.style.opacity = '';
+                    }
+                });
+
+                setTimeout(() => {
+                    _isCaseAnimating = false;
+                }, 350);
+            }, 350);
+
+            _showStatus(isUpper ? "Uppercase" : "Lowercase");
+        }
+
         function _startAutoplay() {
             if (_autoplayTimer) clearInterval(_autoplayTimer);
             _autoplayTimer = setInterval(() => {
@@ -491,16 +490,6 @@
 
             requestAnimationFrame(() => {
                 _mc.classList.add('v');
-                
-                // Show the bottom hint AFTER the initial 1.2s quote fade-in finishes
-                if (_hint && !_isHintDismissed) {
-                    _hintShowTimer = setTimeout(() => {
-                        if (!_isHintDismissed) {
-                            _hint.classList.add('visible');
-                            _hintTimer = setTimeout(_hideHint, 7000);
-                        }
-                    }, 1250);
-                }
             });
         };
 
@@ -548,12 +537,19 @@
                 } else {
                     _next();
                 }
+            } 
+            else if (absY > 50 && absY > absX * 1.2) {
+                _isSwipe = true;
+                if (dy < 0) {
+                    _setCase(true);
+                } else {
+                    _setCase(false);
+                }
             }
         }
 
         document.addEventListener('touchstart', (e) => {
             _requestWakeLock();
-            _hideHint();
             _startPress(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
@@ -567,7 +563,6 @@
         document.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             _requestWakeLock();
-            _hideHint();
             _startPress(e.clientX, e.clientY);
         });
 
@@ -579,7 +574,6 @@
 
         document.addEventListener('click', (e) => {
             _requestWakeLock();
-            _hideHint();
             if (_isSwipe) {
                 _isSwipe = false;
                 return;
@@ -593,7 +587,6 @@
 
         document.addEventListener('keydown', (e) => {
             _requestWakeLock();
-            _hideHint();
             if (e.code === 'Space' || e.code === 'ArrowRight') {
                 _next();
             } else if (e.code === 'ArrowLeft') {
@@ -601,6 +594,10 @@
                     _prev();
                     _showStatus("Previous Quote");
                 }
+            } else if (e.code === 'ArrowUp') {
+                _setCase(true);
+            } else if (e.code === 'ArrowDown') {
+                _setCase(false);
             }
         });
 
